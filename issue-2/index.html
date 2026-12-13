@@ -552,6 +552,64 @@
       filter:drop-shadow(0 0 1px rgba(244,234,214,.55)) drop-shadow(0 0 3px rgba(244,234,214,.22));
     }
   }
+  /* ── 누르는 맛 · 반동 (2026-12-13) ────────────────────────
+     · 버튼은 누르면 살짝 들어갔다가 스프링처럼 돌아온다
+     · 구조 맞추기 정답 → 카드가 ①→②→③ 순서로 톡톡 + 별 반짝이
+     · OX 정답 → 고른 버튼이 톡 / 도장 → 새 칸이 위에서 꾹 눌러찍힌다 */
+  .lvl,.qbtn,.pick,.sg-card,#stampBtn{transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+  .lvl:active,.qbtn:active,.pick:active,.sg-card:active,#stampBtn:active:not(:disabled){transform:scale(.96)}
+  @keyframes cardPop{
+    0%{transform:scale(1)}
+    35%{transform:scale(1.07) translateY(-4px)}
+    68%{transform:scale(.985) translateY(1px)}
+    100%{transform:scale(1)}
+  }
+  .sg-card.pop{animation:cardPop .5s cubic-bezier(.34,1.56,.64,1) both;animation-delay:calc(var(--pi,0) * 90ms)}
+  @keyframes pickPop{
+    0%{transform:scale(.96)}
+    40%{transform:scale(1.09)}
+    70%{transform:scale(.99)}
+    100%{transform:scale(1)}
+  }
+  .pick.pop{animation:pickPop .46s cubic-bezier(.34,1.56,.64,1)}
+  @keyframes stampPop{
+    0%{transform:translateY(-10px) scale(1.18);opacity:.7}
+    55%{transform:translateY(1px) scale(.97);opacity:1}
+    100%{transform:translateY(0) scale(1)}
+  }
+  .cell.just{animation:stampPop .42s cubic-bezier(.34,1.56,.64,1)}
+  .sortgame{position:relative}
+  .sg-cheer{position:absolute;left:46px;top:12px;width:1px;height:1px;pointer-events:none;opacity:0;z-index:2}
+  .sg-cheer.on{opacity:1}
+  .sg-cheer i{
+    position:absolute;left:0;top:0;width:9px;height:9px;background:var(--gold);
+    clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);
+    opacity:0;transform:translate(0,0) scale(.3);
+  }
+  .sg-cheer i:nth-child(2){width:7px;height:7px;background:var(--accent)}
+  .sg-cheer i:nth-child(3){width:8px;height:8px;background:var(--sea)}
+  .sg-cheer i:nth-child(4){width:6px;height:6px;background:var(--gold)}
+  .sg-cheer i:nth-child(5){width:9px;height:9px;background:var(--accent)}
+  .sg-cheer i:nth-child(6){width:7px;height:7px;background:var(--sea)}
+  .sg-cheer.on i{animation:cheerOut .7s cubic-bezier(.22,.9,.3,1) forwards}
+  .sg-cheer.on i:nth-child(1){--dx:-30px;--dy:-28px;animation-delay:.02s}
+  .sg-cheer.on i:nth-child(2){--dx:-6px;--dy:-34px;animation-delay:.08s}
+  .sg-cheer.on i:nth-child(3){--dx:20px;--dy:-30px;animation-delay:.05s}
+  .sg-cheer.on i:nth-child(4){--dx:34px;--dy:-12px;animation-delay:.11s}
+  .sg-cheer.on i:nth-child(5){--dx:26px;--dy:8px;animation-delay:.03s}
+  .sg-cheer.on i:nth-child(6){--dx:-24px;--dy:-6px;animation-delay:.09s}
+  @keyframes cheerOut{
+    0%{opacity:0;transform:translate(0,0) scale(.3)}
+    25%{opacity:1}
+    100%{opacity:0;transform:translate(var(--dx,20px),var(--dy,-20px)) scale(1)}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .lvl,.qbtn,.pick,.sg-card,#stampBtn{transition:none}
+    .lvl:active,.qbtn:active,.pick:active,.sg-card:active,#stampBtn:active:not(:disabled){transform:none}
+    .sg-card.pop,.pick.pop,.cell.just,.sg-cheer.on i{animation:none}
+    .sg-cheer{display:none}
+  }
+
 </style>
 </head>
 <body class="lv2">
@@ -752,6 +810,7 @@
         <h3>이야기 구조 맞추기</h3>
       </div>
       <p class="guide">방금 읽은 기사를 떠올리며, ① 옛날 생각 → ② 알아본 방법 → ③ 결과는? 순서가 되게 문장을 톡톡 눌러 봐.</p>
+      <div class="sg-cheer" id="sgCheer" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="sg-slots"><span>① 옛날 생각</span><span>② 알아본 방법</span><span>③ 결과는?</span></div>
 
       <div class="sg-set v1">
@@ -812,10 +871,10 @@
 
     <div class="v2">
       <p class="body lead">손으로 눌렀다 놓으면 천천히 제 모양으로 돌아오는 촉감 완구, 말랑이와 스퀴시예요. 말랑한 느낌 때문에 아이도 어른도 좋아하지요.</p>
-      <p class="body">국가기술표준원은 지난 9월, 말랑이와 스퀴시 76개를 검사했어요. <button class="w" data-tip="tip3" aria-expanded="false">KC인증</button>을 받은 어린이 제품 37개와, ‘14세 이상 사용’이라고 적힌 성인용 제품 39개였어요.</p>
-      <div class="word-tip" id="tip3"><b>KC인증</b> 만 13세 이하 어린이가 쓰는 제품이 안전한지 나라가 확인해 주는 표시예요. 포장에 KC 모양 마크가 붙어 있어요.</div>
-      <p class="body">검사한 76개 중 9개에서 기준을 넘는 물질이 나왔어요. KC인증을 받은 어린이 제품 2개에서는 사용이 금지된 방부제가 나왔고, 붕소는 기준의 4.7배와 7.2배나 됐어요. 이 두 제품에는 <button class="w" data-tip="tip4" aria-expanded="false">리콜</button> 명령이 내려졌어요.</p>
+      <p class="body">국가기술표준원은 지난 9월, 말랑이와 스퀴시 76개를 검사했어요. 어린이용 안전 표시<span style="white-space:nowrap">(KC인증)</span>를 받은 제품 37개와, ‘14세 이상 사용’이라고 적힌 성인용 제품 39개였어요.</p>
+      <p class="body">검사한 76개 중 9개에서 기준을 넘는 물질이 나왔어요. KC인증을 받은 어린이 제품 2개에서는 사용이 금지된 <button class="w" data-tip="tip3" aria-expanded="false">방부제</button>가 나왔고, 붕소는 기준의 4.7배와 7.2배나 됐어요. 이 두 제품에는 <button class="w" data-tip="tip4" aria-expanded="false">리콜</button> 명령이 내려졌어요.</p>
       <div class="word-tip" id="tip4"><b>리콜</b> 물건에 문제가 있을 때, 이미 팔린 것까지 거둬들이거나 더 팔지 못하게 하는 일이에요.</div>
+      <div class="word-tip" id="tip3"><b>방부제</b> 물건이 상하거나 썩지 않게 넣는 물질이에요. 어린이 제품에는 쓰면 안 되는 방부제도 있어요.</div>
       <p class="body">‘14세 이상 사용’ 제품 39개 중에서는 7개가 기준에 맞지 않았어요. 어린이 제품보다 훨씬 많이 나온 거예요.</p>
       <p class="body">왜 그럴까요? ‘14세 이상 사용’이라고 적으면 어린이 제품 검사를 받지 않아도 되기 때문이에요. 그런데 그런 표시가 있어도 아이들은 많이 사지요.</p>
       <p class="body">국가기술표준원은 ‘14세 이상 제품은 안전성이 확보되지 않았다’며 KC마크를 확인해 달라고 했어요. 가을부터는 초등학교 주변 문구점도 집중해서 점검하고 있어요.</p>
@@ -1181,7 +1240,7 @@
         <li>메인 기사 아래 ‘이야기 구조 맞추기’로 아이가 직접 ①②③을 배열해 봐요.</li>
         <li>다 읽으면 하단 ‘완독 진화 도장판’에 도장이 한 칸씩 찍혀요. 월 · 수 · 금 세 칸이 한 주, 3 · 6 · 9 · 12호마다 노른이가 한 단계씩 진화하고(수습 달걀 → 톡 깨진 반숙 → 후라이 노른이 → 왕관 쓴 특란 노른이) 12칸을 다 채우면 왕관 노른이가 완성돼요.</li>
         <li>기사 세 편을 다 읽은 뒤 ‘숫자로 다시 보는 오늘의 한입’에서 기사별 숫자 3개를 그림과 함께 다시 붙잡아요. 숫자는 모두 그 기사 본문에 나온 값만 씁니다.</li>
-        <li>어려운 낱말은 기사당 2개까지, 탭하면 그 자리에서 풀이가 열려요.</li>
+        <li>낱말 풀이는 초등 국어 · 사회 · 과학 교과에 남는 핵심 어휘(한자어 · 개념어) 위주로 기사당 2개까지, 탭하면 그 자리에서 풀이가 열려요. 신조어 · 제도명은 본문 안에서 짧게 풀어 씁니다.</li>
         <li>아이 일상 비유: 옷장 앞에서 옷 고르기, 문구점에서 보는 말랑이, 사진을 크게 확대해 보기.</li>
       </ul>
 
@@ -1301,7 +1360,7 @@
   function clearCards() {
     each(document.querySelectorAll(".sg-card"), function (c) {
       c.removeAttribute("data-n");
-      c.classList.remove("done", "shake");
+      c.classList.remove("done", "shake", "pop");
     });
   }
   function resetGame(quiet) {
@@ -1309,6 +1368,8 @@
     clearCards();
     if (sgMsg) { sgMsg.textContent = ""; sgMsg.className = "sg-msg"; }
     if (sgReset) sgReset.hidden = true;
+    var cheerOff = document.getElementById("sgCheer");
+    if (cheerOff) cheerOff.classList.remove("on");
   }
   function finishGame() {
     var cards = cardsNow();
@@ -1320,6 +1381,25 @@
     var ok = seq[0] === 1 && seq[1] === 2 && seq[2] === 3;
     if (ok) {
       each(cards, function (c) { c.classList.add("done"); });
+      /* ①→②→③ 순서로 카드가 톡톡 튀고, 노른이 옆에서 별이 퍼진다 */
+      var inOrder = Array.prototype.slice.call(cards).sort(function (a, b) {
+        return Number(a.getAttribute("data-n")) - Number(b.getAttribute("data-n"));
+      });
+      each(inOrder, function (c, i) {
+        c.style.setProperty("--pi", String(i));
+        c.classList.remove("pop");
+        void c.offsetWidth;
+        c.classList.add("pop");
+      });
+      var cheer = document.getElementById("sgCheer");
+      if (cheer) {
+        cheer.classList.remove("on");
+        void cheer.offsetWidth;
+        cheer.classList.add("on");
+      }
+      window.setTimeout(function () {
+        each(cards, function (c) { c.classList.remove("pop"); });
+      }, 1000);
       sgMsg.className = "sg-msg good";
       sgMsg.textContent = "정확해요! 노른이가 박수 짝짝! 옛날 생각 → 알아본 방법 → 결과는 순서로 잘 정리했어요.";
       set(ik("story_order"), "done");
@@ -1365,17 +1445,22 @@
     var explain = box.querySelector(".explain");
     var again = box.querySelector(".ox-again");
 
-    function paint(choice) {
+    function paint(choice, animate) {
+      var ok = choice === answer;
       each(picks, function (b) {
         var v = b.getAttribute("data-v");
-        b.classList.remove("picked", "right", "wrong");
+        b.classList.remove("picked", "right", "wrong", "pop");
         if (v === choice) {
           b.classList.add("picked");
-          b.classList.add(v === answer ? "right" : "wrong");
+          b.classList.add(ok ? "right" : "wrong");
+          if (ok && animate) {
+            void b.offsetWidth;
+            b.classList.add("pop");
+            window.setTimeout(function () { b.classList.remove("pop"); }, 600);
+          }
         }
         b.setAttribute("aria-pressed", v === choice ? "true" : "false");
       });
-      var ok = choice === answer;
       result.className = "ox-result show " + (ok ? "ok" : "no");
       verdict.textContent = ok ? "정답이에요!" : "아쉬워요!";
       explain.textContent = why;
@@ -1383,7 +1468,7 @@
     }
     function reset() {
       each(picks, function (b) {
-        b.classList.remove("picked", "right", "wrong");
+        b.classList.remove("picked", "right", "wrong", "pop");
         b.setAttribute("aria-pressed", "false");
       });
       result.className = "ox-result";
@@ -1395,14 +1480,14 @@
         if (saved === "O" || saved === "X") return;
         var v = b.getAttribute("data-v");
         set(ik(key), v);
-        paint(v);
+        paint(v, true);
         tally();
       });
     });
     again.addEventListener("click", function () { del(ik(key)); reset(); tally(); });
 
     var saved = get(ik(key));
-    if (saved === "O" || saved === "X") paint(saved);
+    if (saved === "O" || saved === "X") paint(saved, false);
   });
   tally();
 
