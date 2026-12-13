@@ -12,8 +12,8 @@
          --display (Do Hyeon) : 신문 제호 + 보너스 코너 큰 숫자
          --serif   (Hahmlet)  : 한자 · 도장 · 날짜 줄
          --sans    (Pretendard): 본문·제목·말풍선·버튼·배지·팁·캡션 = 나머지 전부
-     · 타입 스케일 12 / 13 / 15 / 17 / 20 / 제목 clamp(21~26) / 숫자 clamp(34~44)
-       행간 제목 1.3 · 라벨 1.5 · 보조문장 1.65 · 본문 1.7
+     · 타입 스케일 14 / 16 / 17~18 / 18~20 / 21~24 / 제목 clamp(24~32) / 숫자 clamp(34~44)
+       행간 제목 1.3 · 라벨 1.5 · 보조문장 1.55 · 본문 1.55
      · 여백 4px 배수, 라운딩 8 / 12 / 16 / pill, 테두리 1px(헤어라인) · 2px(강조)
      · 줄바꿈: 본문 문단 = 자연 줄바꿈(normal), 제목·배지·버튼·라벨 = keep-all
      ========================================================================== */
@@ -33,19 +33,28 @@
     --display:"Do Hyeon","Pretendard",sans-serif;
 
     /* 타입 스케일 */
-    --fs-caption:12px;
-    --fs-note:13px;
-    --fs-sub:15px;
-    --fs-body:17px;
-    --fs-title:20px;
-    --fs-h2:clamp(21px,5.6vw,26px);
+    --fs-caption:0.875rem;
+    --fs-note:1rem;
+    --fs-sub:clamp(1.0625rem, 2vw, 1.125rem);
+    --fs-body:clamp(1.125rem, 2.15vw, 1.25rem);
+    --fs-title:clamp(1.3125rem, 2.6vw, 1.5rem);
+    --fs-h2:clamp(1.5rem, 4.5vw, 2rem);
     --fs-num:clamp(34px,10.6vw,44px);
-    --fs-mast:clamp(34px,11.9vw,48px);   /* 390px에서 46.4px — 제호 2단계 업 */
+    --fs-mast:clamp(2rem, 10.5vw, 3.5rem);
 
     --lh-title:1.3;
     --lh-label:1.5;
-    --lh-sub:1.65;
-    --lh-body:1.7;
+    --lh-sub:1.55;
+    --lh-body:1.55;
+
+    --face-size:clamp(36px,4vw,40px);
+    --space-2:8px;
+    --space-3:12px;
+    --space-4:16px;
+    --space-6:24px;
+    --space-8:32px;
+    --box-pad:clamp(var(--space-4),3vw,var(--space-8));
+    --inset-pad:clamp(var(--space-3),2vw,var(--space-6));
 
     /* 라운딩 */
     --r-2:8px; --r-3:12px; --r-4:16px; --r-pill:999px;
@@ -63,7 +72,7 @@
   }
 
   *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
   body{
     margin:0;
     background-color:var(--paper);
@@ -84,7 +93,7 @@
 
   /* 제목·배지·버튼·짧은 라벨만 단어 단위로 묶는다 */
   h1,h2,h3,h4,summary,
-  .knum,.klab,.cat,.tag,.ntag,.structure,.sg-slots span,
+  .knum,.klab,.cat,.tag,.ntag,.sg-slots span,
   .lvl,.qbtn,.pick,#stampBtn,.greet-line,.nnum,.kpi b,.kpi span,
   .bh-k,.bh-n,.hero-name,.ld-n,.cell .no,.fin-hint{
     word-break:keep-all;
@@ -95,24 +104,23 @@
   .word-tip,.nums-sub,.cap,.src,.anniv p,.ox .q,
   .note p,.note li,.answer p{word-break:normal}
 
-  .paper{max-width:540px;margin:0 auto;padding:0 20px}
+  .paper{max-width:650px;margin:0 auto;padding:0 clamp(12px,4vw,28px)}
   @media (min-width:820px){
-    .paper{max-width:860px;padding:0 32px}
+    .paper{max-width:980px;padding:0 32px}
     .row{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
   }
 
   /* ── masthead ───────────────────────────────────────────── */
-  .mast{padding-top:calc(env(safe-area-inset-top, 24px) + 64px)}
-  .mast-title{text-align:center;padding:0}
+  .mast{padding-top:calc(env(safe-area-inset-top, 0px) + clamp(24px,4vw,40px))}
+  .mast-title{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
   .mast-title h1{
-    position:relative;display:inline-block;
-    font-family:var(--display),var(--sans);font-weight:400;
+    font-family:var(--display),var(--sans);font-weight:700;
     font-size:var(--fs-mast);letter-spacing:-.045em;
-    margin:0;line-height:1.12;white-space:nowrap;
+    margin:0;line-height:1.12;
   }
-  .stamp-no{position:absolute;right:-16px;top:-12px;width:44px;line-height:0;pointer-events:none;transform:rotate(-15.5deg);transform-origin:54% 58%}
+  .stamp-no{display:block;width:60px;line-height:0;pointer-events:none;transform:rotate(-15.5deg);transform-origin:54% 58%}
   .stamp-no svg{display:block;width:100%;height:auto;overflow:visible}
-  /* 인주는 종이에 스며든 반투명 잉크 — 제1호 글자는 mask로 뚫어 뒤 제호가 비친다 */
+  /* 제호와 겹치지 않도록 제호 위에 독립된 줄을 둔다. */
   .stamp-no .s-ink{stop-color:var(--accent)}
   .stamp-no .s-ink-g{mix-blend-mode:multiply;opacity:.72}
   .stamp-no .s-grain{fill:var(--paper);stroke:var(--paper);stroke-linecap:round}
@@ -130,11 +138,6 @@
     letter-spacing:.02em;color:var(--ink2);
   }
   .mast-rule{height:4px;margin:12px 0 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink)}
-  /* 넓은 화면에서는 제호를 한 단계 더 — 기본 규칙 뒤에 둬야 실제로 적용된다 */
-  @media (min-width:820px){
-    .mast-title h1{font-size:56px}
-    .stamp-no{width:52px;right:-18px;top:-6px}
-  }
 
   /* ── greeting ───────────────────────────────────────────── */
   .greet{display:flex;align-items:center;gap:8px;margin:16px 0 0}
@@ -153,9 +156,9 @@
     transform:rotate(45deg);border-radius:2px;
   }
   .greet-line b{font-weight:800;color:var(--accent);margin-right:4px}
-  .greet-line .nowrap{white-space:nowrap}
+  .greet-line .nowrap{white-space:normal}
   .line-bubble{display:flex;align-items:center;gap:8px;margin:24px 0 4px}
-  .line-bubble .face{width:32px;flex:0 0 32px}
+  .line-bubble .face{width:var(--face-size);flex:0 0 var(--face-size)}
   .line-bubble .face svg{width:100%;height:auto;display:block}
   .line-bubble .txt{
     font-size:var(--fs-sub);font-weight:600;line-height:var(--lh-label);color:var(--ink);
@@ -166,13 +169,13 @@
   /* ── level switch ───────────────────────────────────────── */
   .lvlseg{display:flex;gap:4px;margin:16px 0 0;padding:4px;background:var(--paper2);border-radius:var(--r-pill)}
   .lvl{
-    flex:1;display:flex;align-items:center;justify-content:center;gap:4px;
-    font-family:var(--sans);font-size:var(--fs-note);line-height:var(--lh-label);font-weight:700;
-    padding:12px 4px;border-radius:var(--r-pill);border:0;background:transparent;color:var(--ink2);
+    flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;
+    font-family:var(--sans);font-size:var(--fs-body);line-height:var(--lh-label);font-weight:700;
+    padding:8px 4px;border-radius:var(--r-pill);border:0;background:transparent;color:var(--ink2);
     cursor:pointer;-webkit-tap-highlight-color:transparent;
   }
   .lvl[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
-  .lvl-ico{flex:0 0 20px;width:20px;line-height:0}
+  .lvl-ico{flex:0 0 32px;width:32px;line-height:0}
   .lvl-ico svg{width:100%;height:auto;display:block}
 
   /* ── section bits ───────────────────────────────────────── */
@@ -183,12 +186,13 @@
     color:var(--paper);background:var(--grp,var(--accent));
     border-radius:var(--r-2);padding:4px 12px;letter-spacing:.04em;white-space:nowrap;
   }
-  .kicker .klab{font-size:var(--fs-caption);font-weight:800;letter-spacing:.12em;color:var(--ink)}
+  .kicker .klab{font-size:var(--fs-sub);font-weight:800;letter-spacing:.025em;color:var(--ink)}
   .src{font-size:var(--fs-caption);color:var(--ink2);line-height:var(--lh-label);margin:12px 0 0}
-  .art{border:1px solid var(--rule2);border-radius:var(--r-3);overflow:hidden;margin:16px 0 0;background:var(--rule)}
+  .art{margin:16px 0 0}
   .art svg,.art img{display:block;width:100%;height:auto}
-  .art img{aspect-ratio:3/2;object-fit:cover}
-  .cap{font-size:var(--fs-caption);color:var(--ink2);margin:8px 0 0;line-height:var(--lh-label)}
+  .art img{aspect-ratio:auto;object-fit:contain;border:1px solid var(--rule2);border-radius:var(--r-3);background:var(--rule)}
+  .cap{font-size:var(--fs-note);color:var(--ink2);margin:8px 0 0;line-height:var(--lh-label)}
+  .cap a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
   .cat{display:inline-block;font-size:var(--fs-caption);font-weight:800;color:var(--paper);background:var(--ink);border-radius:var(--r-pill);padding:4px 12px}
   h2.headline{
     font-family:var(--sans);font-weight:900;font-size:var(--fs-h2);
@@ -199,7 +203,7 @@
     font-size:var(--fs-sub);line-height:var(--lh-sub);color:var(--ink2);
     margin:0;padding-left:12px;border-left:4px solid var(--rule2);
   }
-  .body{font-size:var(--fs-body);line-height:var(--lh-body);margin:16px 0 0}
+  .body{font-size:var(--fs-body);line-height:var(--lh-body);margin:12px 0 0}
   .body.lead{font-weight:700}
   button.w{font:inherit;color:inherit;background:none;border:0;padding:0;border-bottom:2px dotted var(--accent);cursor:pointer;-webkit-tap-highlight-color:transparent}
   button.w::after{content:"?";font-size:var(--fs-caption);vertical-align:super;color:var(--accent);font-weight:700;margin-left:1px}
@@ -215,10 +219,11 @@
   body.lv2 .v1{display:none}
 
   /* ── 10초 질문 ──────────────────────────────────────────── */
-  .anniv{margin-top:16px;padding:16px;background:var(--paper2);border-radius:var(--r-4)}
-  .anniv-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
-  .anniv .tag{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-caption);font-weight:800;letter-spacing:.04em;color:var(--gold)}
-  .anniv h2{font-family:var(--sans);font-weight:800;font-size:var(--fs-body);line-height:var(--lh-label);margin:0;letter-spacing:-.02em}
+  .anniv{margin-top:var(--space-4);padding:var(--box-pad);background:var(--paper2);border-radius:var(--r-4)}
+  .anniv-head{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px 16px}
+  .anniv .tag{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-title);font-weight:800;letter-spacing:0;color:var(--gold)}
+  .question-icon{width:1.1em;height:1.1em;flex:0 0 auto}
+  .anniv h2{grid-column:1;grid-row:2;font-family:var(--sans);font-weight:700;font-size:var(--fs-body);line-height:var(--lh-title);margin:0;letter-spacing:-.02em}
   .anniv h2 em{font-style:normal;color:var(--accent)}
   .anniv p{margin:0;font-size:var(--fs-sub);line-height:var(--lh-sub)}
   .anniv .src{margin-top:8px}
@@ -229,15 +234,16 @@
   .qbtn{
     display:inline-block;
     font-family:var(--sans);font-weight:700;font-size:var(--fs-sub);line-height:var(--lh-label);
-    padding:8px 16px;border-radius:var(--r-pill);
-    border:2px solid var(--gold);background:transparent;color:var(--gold);
+    grid-column:2;grid-row:1 / span 2;justify-self:start;min-height:44px;
+    padding:6px 12px;border-radius:var(--r-pill);
+    border:1px solid var(--gold);background:transparent;color:var(--gold);
     cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap;
   }
   .qbtn:disabled{opacity:.6;cursor:default}
 
   /* ── 기사 카드 ──────────────────────────────────────────── */
   .story{
-    position:relative;margin-top:24px;padding:20px 16px 24px;
+    position:relative;margin-top:var(--space-6);padding:var(--box-pad);
     border-radius:var(--r-4);
     background-color:var(--paper2);
     background-image:radial-gradient(130% 72% at 4% 0%, var(--wash,transparent), transparent 62%);
@@ -246,7 +252,7 @@
   .story.main{--grp:var(--sea);--wash:rgba(42,127,158,.075);margin-top:24px}
   .story.interest{--grp:var(--accent);--wash:rgba(191,59,38,.06)}
   .story.short{--grp:#5a6ea8;--wash:rgba(90,110,168,.08)}
-  .story .word-tip,.story .structure,.story .sortgame{background:var(--soft)}
+  .story .word-tip,.story .sortgame{background:var(--soft)}
   @media (prefers-color-scheme: dark){
     .story{box-shadow:0 0 0 1px rgba(240,220,180,.10), 0 14px 28px -22px #000}
     .story .word-tip{background:var(--paper2)}
@@ -254,33 +260,23 @@
     .story.interest{--wash:rgba(232,112,90,.07)}
     .story.short{--wash:rgba(150,170,225,.09)}
   }
-  @media (min-width:820px){
-    .story{padding:28px 32px 32px}
-  }
-  .structure{
-    display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;
-    font-size:var(--fs-caption);line-height:var(--lh-label);color:var(--ink2);
-    margin-top:16px;padding:4px 12px;background:var(--paper2);
-    border-radius:var(--r-pill);max-width:100%;
-  }
-  .structure b{color:var(--accent);font-weight:700}
   .wonder{margin-top:16px;border-left:4px solid var(--gold);padding:0 0 0 12px;font-size:var(--fs-sub);line-height:var(--lh-body)}
-  .wonder .t{font-size:var(--fs-note);font-weight:700;color:var(--gold);display:block;margin-bottom:4px}
+  .wonder .t{font-size:var(--fs-body);font-weight:800;color:var(--gold);display:block;margin-bottom:4px}
 
   /* ── 노른이 한마디 ─────────────────────────────────────── */
   .norun{
     display:flex;align-items:flex-start;gap:8px;margin:16px 0 0;padding:12px;
     background:var(--soft);border:1px dashed var(--rule2);border-radius:var(--r-3);
   }
-  .norun .face{flex:0 0 28px;width:28px;line-height:0}
+  .norun .face{flex:0 0 var(--face-size);width:var(--face-size);line-height:0}
   .norun .face svg{display:block;width:100%;height:auto}
   .norun p{margin:0;min-width:0;font-size:var(--fs-sub);line-height:var(--lh-sub)}
-  .norun b{display:block;font-size:var(--fs-caption);font-weight:800;line-height:var(--lh-label);letter-spacing:.04em;color:var(--accent);margin-bottom:4px}
+  .norun b{display:block;font-size:var(--fs-body);font-weight:800;line-height:var(--lh-label);letter-spacing:.04em;color:var(--accent);margin-bottom:4px}
 
   /* ── 이야기 구조 맞추기 ─────────────────────────────────── */
-  .sortgame{margin-top:24px;padding:16px;background:var(--paper2);border-radius:var(--r-4)}
+  .sortgame{margin-top:var(--space-6);padding:var(--inset-pad);background:var(--paper2);border-radius:var(--r-4)}
   .sortgame .sg-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-  .sortgame .sg-head .face{width:24px;flex:0 0 24px}
+  .sortgame .sg-head .face{width:var(--face-size);flex:0 0 var(--face-size)}
   .sortgame .sg-head .face svg{width:100%;height:auto;display:block}
   .sortgame h3{font-family:var(--sans);font-weight:900;font-size:var(--fs-body);line-height:var(--lh-title);margin:0;letter-spacing:-.03em}
   .sortgame .guide{font-size:var(--fs-sub);color:var(--ink2);margin:4px 0 12px;line-height:var(--lh-sub)}
@@ -333,7 +329,7 @@
   .nart{flex:0 0 84px;width:84px;height:84px;border-radius:var(--r-3);background:var(--paper);box-shadow:inset 0 0 0 2px var(--tline);overflow:hidden}
   .nart svg{display:block;width:100%;height:100%}
   .ntext{flex:1;min-width:0}
-  .ntag{display:inline-block;font-size:var(--fs-caption);font-weight:800;letter-spacing:.02em;color:var(--tstrong);background:var(--paper);border-radius:var(--r-pill);padding:4px 8px}
+  .ntag{display:inline-block;font-size:var(--fs-note);font-weight:800;letter-spacing:.02em;color:var(--tstrong);background:var(--paper);border-radius:var(--r-pill);padding:4px 8px}
   .nnum{display:flex;align-items:baseline;gap:4px;font-family:var(--display),var(--sans);font-weight:400;font-size:var(--fs-num);line-height:1.1;letter-spacing:-.02em;color:var(--tstrong);margin:4px 0}
   .nnum .u{font-family:var(--sans);font-size:var(--fs-note);font-weight:900;letter-spacing:-.01em;color:var(--ink)}
   .nlab{font-size:var(--fs-sub);line-height:var(--lh-label);margin:0;font-weight:600}
@@ -346,7 +342,7 @@
     .nrow.r3{--tint:rgba(150,170,225,.12);--tline:rgba(150,170,225,.30);--tstrong:#96aae1}
   }
   @media (min-width:820px){
-    .nums{padding:24px}
+    .nums{padding:var(--box-pad)}
     .nums-list{grid-template-columns:1fr 1fr 1fr;gap:12px}
     .nrow{flex-direction:column;align-items:stretch;gap:12px;padding:16px}
     .nart{flex:0 0 auto;width:100%;height:auto;aspect-ratio:1.4}
@@ -355,30 +351,32 @@
 
   /* ── 씨한자 ─────────────────────────────────────────────── */
   .hanja{position:relative;margin-top:24px;border-radius:var(--r-4);overflow:hidden;background:var(--ink);color:var(--paper)}
-  .hanja-top{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+  .hanja-top{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);padding:var(--space-3) var(--box-pad);border-bottom:1px solid rgba(255,255,255,.12)}
   .hanja-top .badge{
     flex:0 0 auto;font-family:var(--sans);font-size:var(--fs-caption);line-height:var(--lh-label);font-weight:700;
     color:#1b1512;background:#ffd447;border-radius:var(--r-pill);padding:4px 8px;
   }
-  .hanja-in{display:flex;gap:16px;padding:20px 16px 16px;align-items:flex-start}
+  .hanja-in{display:flex;gap:var(--box-pad);padding:var(--box-pad);align-items:flex-start}
   .hanja-glyph{flex:0 0 auto;text-align:center;padding:0}
-  .hanja .glyph{display:block;font-family:var(--serif);font-size:48px;line-height:1;font-weight:800}
+  .hanja .glyph{display:block;font-family:var(--serif);font-size:clamp(3rem,7vw,4.5rem);line-height:1;font-weight:800}
   .hanja .glyph-read{
     display:block;margin-top:8px;
-    font-size:var(--fs-note);line-height:1.25;font-weight:600;
-    color:#ffd447;letter-spacing:.02em;white-space:nowrap;
+    font-size:var(--fs-title);line-height:1.25;font-weight:800;
+    color:inherit;letter-spacing:.02em;white-space:nowrap;
   }
   .hanja .body-text{min-width:0;flex:1}
   .hanja .k{margin:0;font-size:var(--fs-caption);letter-spacing:.08em;opacity:.8;white-space:nowrap}
-  .hanja h3{font-family:var(--sans);font-weight:700;font-size:var(--fs-note);line-height:var(--lh-label);margin:0 0 12px;opacity:.92;letter-spacing:-.01em}
+  .hanja h3{font-family:var(--sans);font-weight:800;font-size:var(--fs-body);line-height:var(--lh-label);margin:0 0 12px;opacity:.92;letter-spacing:-.01em}
   .hanja ul{margin:0;padding:0;list-style:none}
   .hanja li{margin-bottom:12px}
   .hanja li:last-child{margin-bottom:0}
   .hanja .w-top{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px}
   .hanja .w-hanja{font-family:var(--serif);font-size:var(--fs-title);line-height:var(--lh-title);font-weight:800;color:#ffd447;letter-spacing:.03em}
-  .hanja .w-read{font-size:var(--fs-sub);line-height:1.4}
-  .hanja .w-read .m{font-size:var(--fs-caption);opacity:.78;letter-spacing:0;margin-right:0;font-weight:500}
-  .hanja .w-mean{font-size:var(--fs-note);line-height:var(--lh-label);opacity:.82}
+  .hanja .w-read{display:flex;flex-wrap:wrap;gap:0 .65em;font-size:var(--fs-sub);line-height:1.4}
+  .hanja .reading{display:inline-flex;gap:.22em;align-items:baseline;white-space:nowrap}
+  .hanja .sound{color:#ffd447;font-weight:800}
+  .hanja .w-read .m{font-weight:600}
+  .hanja .w-mean{font-size:var(--fs-sub);line-height:var(--lh-label);font-weight:700}
   .hanja .w-mean .sep{opacity:.5;margin-right:4px}
   .hanja .w-parts{
     display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;
@@ -387,7 +385,7 @@
   .hanja .w-parts i{font-style:normal;font-family:var(--serif);font-size:var(--fs-note);font-weight:700;color:#ffd447;opacity:.95}
   .hanja .w-parts .dot{opacity:.5}
   .hanja .ex{
-    margin:0 16px 20px;padding:12px 16px;border-radius:var(--r-2);
+    margin:0 var(--box-pad) var(--box-pad);padding:var(--inset-pad);border-radius:var(--r-2);
     background:rgba(255,212,71,.13);border-left:4px solid #ffd447;
     font-size:var(--fs-sub);line-height:var(--lh-sub);
     display:flex;align-items:baseline;gap:8px;
@@ -406,7 +404,7 @@
   }
 
   /* ── OX 퀴즈 ───────────────────────────────────────────── */
-  .quiz{margin-top:32px;padding:20px 16px 16px;background:var(--paper2);border-radius:var(--r-4)}
+  .quiz{margin-top:var(--space-8);padding:var(--box-pad);background:var(--paper2);border-radius:var(--r-4)}
   .quiz-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
   .quiz-head .cat{background:var(--accent)}
   .quiz h2{
@@ -432,21 +430,23 @@
   .pick:active{transform:scale(.97)}
   .pick.picked.right{background:var(--ok);border-color:var(--ok);color:#fff}
   .pick.picked.wrong{background:var(--no);border-color:var(--no);color:#fff}
-  .ox-result{display:none;margin-top:12px}
-  .ox-result.show{display:block;animation:pop .22s ease-out}
+  .ox-result{display:none;margin-top:12px;padding:12px 16px;border:1px solid var(--rule);border-radius:var(--r-3);background:var(--soft)}
+  .ox-result.show{display:grid;justify-items:start;align-items:start;gap:8px;animation:pop .22s ease-out}
+  @media(min-width:720px){.ox-result.show{grid-template-columns:max-content minmax(0,1fr);gap:16px;align-items:baseline}}
   @keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-  .verdict{display:inline-block;font-size:var(--fs-note);font-weight:700;padding:4px 12px;border-radius:var(--r-pill);margin-bottom:8px}
+  .verdict{display:inline-block;font-size:var(--fs-note);font-weight:700;padding:4px 12px;border-radius:var(--r-pill)}
   .ox-result.ok .verdict{background:rgba(60,150,100,.16);color:var(--ok)}
   .ox-result.no .verdict{background:rgba(190,70,50,.14);color:var(--no)}
   .explain{font-size:var(--fs-sub);line-height:var(--lh-sub);margin:0}
-  .ox-again{font-size:var(--fs-note);color:var(--ink2);background:none;border:0;text-decoration:underline;padding:12px 0 0;cursor:pointer}
-  .tally{margin:16px 0 0;font-size:var(--fs-note);color:var(--ink2)}
+  .quiz-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:16px}
+  .ox-again{min-height:44px;padding:8px 16px;font:700 var(--fs-note)/var(--lh-label) var(--sans);color:var(--ink);background:var(--paper);border:1px solid var(--rule2);border-radius:var(--r-pill);cursor:pointer}
+  .tally{margin:0;font-size:var(--fs-note);color:var(--ink2)}
 
   /* ── 완독 진화 도장판 (12칸 · 4×3) ──────────────────────── */
   .finish{margin-top:32px;padding:0}
   .board{background:var(--paper2);border:1px solid var(--rule);border-radius:var(--r-4);padding:16px}
   .bh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
-  .bh-k{font-family:var(--serif);font-weight:800;font-size:var(--fs-note);line-height:var(--lh-label);letter-spacing:.06em;color:var(--accent)}
+  .bh-k{font-family:var(--serif);font-weight:800;font-size:var(--fs-title);line-height:var(--lh-label);letter-spacing:.06em;color:var(--accent)}
   .bh-n{font-size:var(--fs-note);font-weight:800;line-height:var(--lh-label);letter-spacing:-.01em;color:var(--paper);background:var(--ink);border-radius:var(--r-pill);padding:4px 12px}
 
   .hero{display:flex;align-items:center;gap:12px;margin:0 0 16px}
@@ -458,7 +458,7 @@
   .hero-art.up{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
   .hero-art.off .a.on{filter:brightness(0) saturate(0);opacity:.24}
   .hero-txt{flex:1;min-width:0}
-  .hero-kick{font-size:var(--fs-caption);font-weight:700;line-height:var(--lh-label);letter-spacing:.04em;color:var(--ink2);margin:0 0 4px}
+  .hero-kick{font-size:var(--fs-note);font-weight:700;line-height:var(--lh-label);letter-spacing:.04em;color:var(--ink2);margin:0 0 4px}
   .hero-name{font-size:var(--fs-body);font-weight:900;line-height:var(--lh-title);letter-spacing:-.02em;margin:0 0 4px}
   .hero-name .up{display:none;font-size:var(--fs-caption);font-weight:800;line-height:var(--lh-label);color:var(--paper);background:var(--accent);border-radius:var(--r-pill);padding:4px 8px;margin-left:4px;vertical-align:3px}
   .hero-name .up.on{display:inline-block;animation:pop .3s ease-out}
@@ -493,7 +493,7 @@
   .fin-hint{font-size:var(--fs-note);font-weight:600;line-height:var(--lh-sub);color:var(--ink2);margin:12px 0 0;text-align:center}
   .fin-hint b{color:var(--ink);font-weight:800}
   @media (min-width:820px){
-    .board{max-width:380px;margin:0 auto}
+    .board{max-width:512px;margin:0 auto;padding:var(--box-pad)}
   }
 
   /* 아직 잠긴 단계는 색을 지운 실루엣으로 */
@@ -522,6 +522,7 @@
   .note p{margin:0 0 8px}
   .note ul{margin:0 0 8px;padding-left:20px}
   .note li{margin-bottom:4px}
+  .note a{color:var(--sea);text-decoration-thickness:1px;text-underline-offset:3px}
   table.score{width:100%;border-collapse:collapse;font-size:var(--fs-note);margin:4px 0 8px}
   table.score th,table.score td{padding:8px 4px;text-align:center}
   table.score tbody tr:nth-child(even) td{background:rgba(125,100,65,.07)}
@@ -609,6 +610,27 @@
     .sg-cheer{display:none}
   }
 
+
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap}
+  button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--sea);outline-offset:3px}
+  .sg-reset,.say-line a{min-height:44px;display:inline-flex;align-items:center}
+  .sg-reset{padding:4px 0}
+  .bh{flex-wrap:wrap}
+  .quiz .qi{width:24px;height:24px;line-height:24px}
+  .w{min-height:24px;min-width:24px}
+  @media(max-width:540px){
+    .anniv-head{grid-template-columns:minmax(0,1fr);gap:8px}
+    .anniv h2,.qbtn{grid-column:auto;grid-row:auto}
+    .qbtn{margin-top:4px}
+    .hanja .ex{flex-wrap:wrap}
+    .hanja .ex-txt{flex-basis:100%}
+  }
+  @media(max-width:360px){
+    .hanja-in{gap:12px}
+    .hanja .w-top{column-gap:4px}
+    .ld-n{font-size:0.8125rem}
+    .ladder{padding:0}
+  }
 </style>
 </head>
 <body class="lv2">
@@ -634,7 +656,7 @@
 
   <header class="mast">
     <div class="mast-title">
-      <h1>노른자 한입신문<span class="stamp-no" aria-hidden="true"><svg viewBox="0 0 48 24" role="presentation">
+      <span class="stamp-no"><span class="sr-only">제1호</span><svg viewBox="0 0 48 24" aria-hidden="true">
         <defs>
           <filter id="stampInkF" x="-28%" y="-40%" width="156%" height="180%" color-interpolation-filters="sRGB">
             <feTurbulence type="fractalNoise" baseFrequency="0.055 0.075" numOctaves="2" seed="4" result="wob"/>
@@ -677,7 +699,8 @@
         <g filter="url(#stampCutF)">
             <path class="s-flecks" stroke-width="0.45" d="M27.18 16.35h.01M29.73 16.84h.01M30.34 14.63h.01M11.44 8.71h.01M30.69 9.68h.01M15.03 10.73h.01M16.65 8.38h.01M27.99 10.29h.01M37.07 7.50h.01M12.89 14.09h.01M22.36 9.53h.01M31.02 11.65h.01"/>
         </g>
-      </svg></span></h1>
+      </svg></span>
+      <h1>노른자 한입신문</h1>
     </div>
     <p class="mast-meta">2026년 12월 14일 월요일</p>
     <div class="mast-rule"></div>
@@ -733,10 +756,10 @@
   <!-- 1. 오늘의 10초 질문 -->
   <section class="anniv">
     <div class="anniv-head">
-      <span class="tag">🤔 오늘의 10초 질문</span>
-      <button class="qbtn" id="qReveal" aria-expanded="false">정답 보기</button>
+      <span class="tag"><svg class="question-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M9.2 9a2.8 2.8 0 0 1 5.6 0c0 1.3-1 1.9-1.9 2.5-.6.4-.9 1-.9 1.7m0 3.1h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg> 오늘의 10초 질문</span>
+      <h2>친구 달력에 장난으로 적은 말이 전 세계 기념일이 될 수 있을까요?</h2>
+      <button class="qbtn" id="qReveal" aria-controls="qAnswer" aria-expanded="false">정답 보기</button>
     </div>
-    <h2>친구 달력에 장난으로 적은 말이 전 세계 기념일이 될 수 있을까요?</h2>
     <div class="answer" id="qAnswer">
       <p><b>네!</b> 2000년 미국 미시간주립대 미술학도 케이시 소로가 친구 달력에 ‘Monkey Day’라고 장난으로 적은 게 시작이에요. 지금은 12월 14일마다 원숭이와 유인원을 아끼자는 날로 전 세계에서 기념해요.</p>
     </div>
@@ -749,26 +772,26 @@
 
     <figure class="art">
       <img src="photo-dolphin.jpg" alt="바다 위로 뛰어오르는 남방큰돌고래" width="900" height="600" loading="lazy">
+      <figcaption class="cap">물 위로 뛰어오르는 남방큰돌고래예요. 제주에서 166마리를 센 때 찍은 사진은 아니에요.</figcaption>
     </figure>
-    <p class="cap">물 위로 뛰어오르는 남방큰돌고래. 같은 종의 사진이에요.</p>
 
     <!-- 1단계 -->
     <div class="v1">
-      <p class="body">예전에는 물 위에서 사진으로 하나씩 세어 120마리쯤으로 알았어요. 그런데 새끼는 알아보기 어려웠어요.</p>
+      <p class="body">예전에는 물 위에서 사진을 찍어 다 자란 돌고래가 120마리쯤이라고 파악했어요. 그런데 새끼는 알아보기 어려웠어요.</p>
       <p class="body">이번에는 드론을 띄워, 하늘에서 넓은 바다를 통째로 찍었어요.</p>
       <p class="body lead">그랬더니 숨어 있던 새끼까지 166마리가 한 사진에 모였어요!</p>
     </div>
 
     <!-- 2단계 -->
     <div class="v2">
-      <p class="body lead">제주 바다의 남방큰돌고래는 그동안 120마리쯤으로 알려져 있었어요.</p>
-      <p class="body">연구진은 물 위에서 <button class="w" data-tip="tip1" aria-expanded="false">등지느러미</button> 모양과 몸의 상처를 사진으로 비교하는 ‘사진 <button class="w" data-tip="tip2" aria-expanded="false">식별</button>법’으로 한 마리씩 알아봤어요. 그런데 새끼는 구별하기 어려웠어요.</p>
-      <div class="word-tip" id="tip1"><b>등지느러미</b> 등 위에 솟은 지느러미예요. 돌고래마다 모양이 조금씩 달라서, 사람의 지문처럼 서로 구별하는 데 써요.</div>
+      <p class="body lead">제주 바다의 다 자란 남방큰돌고래는 그동안 120마리쯤으로 알려져 있었어요.</p>
+      <p class="body">연구진은 물 위에서 등 위에 있는 지느러미 모양과 몸의 상처를 사진으로 비교하는 ‘사진 <button class="w" data-tip="tip2" aria-controls="tip2" aria-expanded="false">식별</button>법’으로 한 마리씩 알아봤어요. 그런데 새끼는 <button class="w" data-tip="tip-distinguish" aria-controls="tip-distinguish" aria-expanded="false">구별</button>하기 어려웠어요.</p>
       <div class="word-tip" id="tip2"><b>식별</b> 여럿 중에서 맞는 것을 알아보아 가려내는 일이에요. 사진 식별법은 사진을 하나하나 비교해 ‘이 돌고래’를 알아보는 방법이에요.</div>
+      <div class="word-tip" id="tip-distinguish"><b>구별</b> 서로 다른 점을 보고 나누는 일이에요. 모양을 보고 비슷한 물건을 서로 구별할 수 있어요.</div>
       <p class="body lead">이번에는 눈을 하늘로 돌렸어요.</p>
       <p class="body">제주대학교 고래 · 해양생물보전연구센터와 다큐제주가 제주시 구좌읍 평대리 앞바다에 드론을 띄웠어요.</p>
-      <p class="body lead">드론이 찍은 사진 한 장에, 숨어 있던 새끼까지 166마리가 한꺼번에 담겼어요.</p>
-      <p class="body">하루아침에 46마리가 늘어난 셈이지요.</p>
+      <p class="body lead">드론이 찍은 사진 한 장에 새끼를 포함해 166마리가 한꺼번에 담겼어요.</p>
+      <p class="body">돌고래가 갑자기 늘어난 게 아니라, 새끼까지 한눈에 볼 수 있는 방법으로 더 많이 확인한 거예요.</p>
       <p class="body">연구진은 아직 찍히지 않은 돌고래가 10마리쯤 더 있을 것으로 보며, 앞으로도 드론과 사진 식별법을 함께 써서 제주 돌고래를 지킬 계획이에요.</p>
     </div>
 
@@ -781,7 +804,6 @@
       <span class="t">아직 궁금해요</span>
       드론으로 다시 세면 숫자가 또 바뀔까요? 찍히지 않은 10마리는 어디에서 헤엄치고 있을까요?
     </div>
-    <div class="structure"><b>① 예전엔?</b> → <b>② 바뀐 점은?</b> → <b>③ 결과는?</b> → <b>궁금증</b></div>
 
     <!-- 이야기 구조 맞추기 -->
     <div class="sortgame" id="sortgame">
@@ -813,11 +835,11 @@
       <div class="sg-set v1">
         <button class="sg-card" data-set="a" data-order="2">이번에는 드론을 띄워 하늘에서 바다를 내려다봤어요.</button>
         <button class="sg-card" data-set="a" data-order="3">새끼까지 <span class="nowrap">166마리</span>가 한 사진에 모였어요.</button>
-        <button class="sg-card" data-set="a" data-order="1">물 위 사진으로는 새끼를 알아보지 못해 <span class="nowrap">120마리</span>쯤으로 알았어요.</button>
+        <button class="sg-card" data-set="a" data-order="1">물 위에서 찍은 사진으로 다 자란 돌고래가 <span class="nowrap">120마리</span>쯤이라고 알았어요.</button>
       </div>
       <div class="sg-set v2">
         <button class="sg-card" data-set="b" data-order="2">이번에는 눈을 하늘로 돌려, 드론으로 바다를 내려다봤어요.</button>
-        <button class="sg-card" data-set="b" data-order="3">사진 한 장에 <span class="nowrap">166마리</span>가 담겨, 하루아침에 <span class="nowrap">46마리</span>가 늘었어요.</button>
+        <button class="sg-card" data-set="b" data-order="3">사진 한 장에서 새끼까지 모두 <span class="nowrap">166마리</span>를 확인했어요.</button>
         <button class="sg-card" data-set="b" data-order="1">사진 식별법으로 한 마리씩 알아봤지만, 새끼는 구별하지 못했어요.</button>
       </div>
 
@@ -852,12 +874,12 @@
   <section class="story interest">
     <div class="kicker"><span class="knum">02</span><span class="klab">트렌드 · 경제</span></div>
     <h2 class="headline">문 열기 전부터 줄 서는 <span class="big">딸기 찹쌀떡</span></h2>
-    <p class="deck">하나에 4,000~7,500원이에요. 그런데 사람들은 문이 열리기 전부터 줄을 서고, 다 먹은 포장 종이는 5만 원에 팔렸어요.</p>
+    <p class="deck">하나에 4,000~7,500원이에요. 그런데 사람들은 문이 열리기 전부터 줄을 서고, 다 먹은 포장 종이를 5만 원에 내놓은 사람도 있었어요.</p>
 
     <figure class="art">
       <img src="photo-mochi.jpg" alt="단면에 딸기가 보이는 분홍 찹쌀떡 두 개" width="900" height="600" loading="lazy">
+      <figcaption class="cap">딸기 찹쌀떡을 반으로 자른 모습이에요. 기사 속 한정선 제품은 아닌 예시 사진이에요.</figcaption>
     </figure>
-    <p class="cap">딸기를 넣은 찹쌀떡을 잘라 본 단면.</p>
 
     <div class="v1">
       <p class="body lead">아침 문 열기 전부터 줄을 서는 찹쌀떡이 있어요. 하나에 4,000~7,500원이에요.</p>
@@ -870,8 +892,9 @@
       <p class="body lead">팥 대신 딸기와 요거트 크림을 채운 ‘한정선’ 과일 찹쌀떡이에요. 요즘 이 떡 앞에 긴 줄이 서요.</p>
       <p class="body">하나에 4,000~7,500원인데도, 문을 열기 전부터 줄을 서서 기다리다가, 열리자마자 달려가 사는 ‘떡픈런’이 벌어져요.</p>
       <p class="body">편의점 GS25와 함께 낸 떡(3,900원)도 나흘 만에 26만 개, 한 달 만에 70만 개가 팔렸어요.</p>
-      <p class="body">중고거래 앱에는 다 먹은 포장 종이를 5만 원에 올린 글이 있었어요. 올린 사람은 ‘오픈런 노동비’라고 했대요.</p>
-      <p class="body">왜 그럴까요? <button class="w" data-tip="tip7" aria-expanded="false">단면</button>이 예뻐서 사진을 찍어 올리기 좋고, 수량이 한정돼 있으면 더 특별해 보이는 <button class="w" data-tip="tip8" aria-expanded="false">희소성</button> 때문이에요.</p>
+      <p class="body">중고거래 앱에는 다 먹은 포장 종이를 5만 원에 올린 글이 있었어요. 올린 사람은 ‘오픈런 <button class="w" data-tip="tip-work" aria-controls="tip-work" aria-expanded="false">노동</button>비’라고 했대요.</p>
+      <div class="word-tip" id="tip-work"><b>노동</b> 몸이나 머리를 써서 일하는 것이에요. 여기서는 줄을 서서 기다린 수고를 뜻해요.</div>
+      <p class="body">왜 그럴까요? <button class="w" data-tip="tip7" aria-controls="tip7" aria-expanded="false">단면</button>이 예뻐서 사진을 찍어 올리기 좋고, 수량이 한정돼 있으면 더 특별해 보이는 <button class="w" data-tip="tip8" aria-controls="tip8" aria-expanded="false">희소성</button> 때문이에요.</p>
       <div class="word-tip" id="tip8"><b>희소성</b> 세상에 드물게 있는 성질이에요. 수량이 적어 구하기 어려우면 사람들은 그것을 더 값지고 특별하게 느껴요.</div>
       <div class="word-tip" id="tip7"><b>단면</b> 물건을 잘라 봤을 때 보이는 안쪽 면이에요. 떡을 반으로 잘라 보면 속에 든 딸기가 보이는 면이 단면이에요.</div>
     </div>
@@ -885,7 +908,6 @@
       <span class="t">아직 궁금해요</span>
       다음에는 어떤 간식이 줄을 서게 될까요? 비싸고 구하기 어려운 간식일수록 더 맛있게 느껴질까요?
     </div>
-    <div class="structure"><b>사건</b> → <b>수사</b> → <b>반전</b> → <b>궁금증</b></div>
   </section>
 
   <div class="line-bubble">
@@ -916,28 +938,28 @@
     <h2 class="headline">AI에게 ‘별 찾아줘’ 했더니 <span class="big">5시간</span></h2>
 
     <figure class="art">
-      <img src="photo-tess.jpg" alt="별이 가득한 남쪽 하늘 사진" width="900" height="600" loading="lazy">
+      <img src="photo-tess.jpg" alt="테스가 서로 다른 세 시기에 관측한 천체. 각 사진의 가운데에 흐릿한 붉은 점이 보인다." width="876" height="284" loading="lazy">
+      <figcaption class="cap">테스 망원경이 찍은 사진을 여러 장 겹쳐 희미한 천체를 드러냈어요. 각 그림 가운데의 붉은 점이 기사에서 찾은 천체예요.</figcaption>
     </figure>
-    <p class="cap">TESS 망원경이 30분 동안 찍은 남쪽 하늘. 시커먼 점 하나하나가 별이에요.</p>
 
     <div class="v1">
       <p class="body lead">AI에게 ‘새 별을 찾아줘’라고 했더니, 5시간도 안 돼서 NASA 사진 속 천체를 찾아냈어요.</p>
-      <p class="body">아직은 ‘왜소행성 후보’예요.</p>
-      <p class="body">정말 둥근지 더 확인해야 이름을 받을 수 있거든요.</p>
+      <p class="body">별이 아니라 태양을 도는 작은 천체예요.</p>
+      <p class="body">작고 둥근 천체인 ‘왜소행성’인지 알려면 모양을 더 조사해야 해요.</p>
     </div>
 
     <div class="v2">
       <p class="body lead">AI에게 ‘새 별을 찾아줘’라고 부탁하면 정말 찾아낼 수 있을까요?</p>
-      <p class="body">캐나다 토론토대 연구원 놀런 코블리슈크가 지난달 9일 AI ‘클로드’에게 부탁했더니, 5시간도 안 돼서 NASA 테스 망원경이 2019년에 찍은 영상 속에서 밝게 움직이는 천체를 찾아냈어요.</p>
-      <p class="body">일주일 뒤, MIT 연구진이 8년 치 영상에서 찾은 11개 목록에 같은 천체가 ‘TESS TNO-2’로 올라 있어서 함께 연구했어요. 두 팀 자료를 합치니 <button class="w" data-tip="tip6" aria-expanded="false">궤도</button> 정밀도가 4배 높아졌지요.</p>
-      <div class="word-tip" id="tip6"><b>궤도</b> 천체가 다른 천체 둘레를 도는 길이에요. 궤도를 정확히 알수록 그 천체가 어디로 갈지 더 잘 알 수 있어요.</div>
-      <p class="body">그래도 아직 공식 인정을 받은 <button class="w" data-tip="tip5" aria-expanded="false">왜소행성</button>은 아니에요. 정말 둥근지 더 확인해야 하거든요.</p>
-      <div class="word-tip" id="tip5"><b>왜소행성</b> 행성처럼 동그랗게 생겼지만 행성보다 작고, 자기 길을 지나가는 다른 천체를 다 밀어내지 못하는 천체예요. 명왕성이 대표적이에요.</div>
+      <p class="body">캐나다의 한 연구자가 AI ‘클로드’에게 부탁했어요. 클로드는 NASA의 우주 망원경 테스(TESS)가 2019년에 찍어 둔 사진을 살펴봤어요. 5시간도 안 돼서 별 사이를 움직이는 희미한 점을 찾았어요.</p>
+      <p class="body">일주일 뒤, 미국 MIT 연구팀도 같은 점을 찾았다는 걸 알게 됐어요. 두 팀은 관찰한 자료를 합쳐 그 점이 태양을 도는 길, 즉 <button class="w" data-tip="tip6" aria-controls="tip6" aria-expanded="false">궤도</button>를 약 4배 더 정확하게 알아냈어요.</p>
+      <div class="word-tip" id="tip6"><b>궤도</b> 우주에 있는 물체가 다른 물체 둘레를 도는 길이에요. 지구도 태양 둘레를 일정한 궤도로 돌아요.</div>
+      <p class="body">그 작은 점은 별이 아니라 태양을 도는 <button class="w" data-tip="tip-object" aria-controls="tip-object" aria-expanded="false">천체</button>예요. 왜소행성인지 알려면 모양이 정말 둥근지 더 확인해야 해요.</p>
+      <div class="word-tip" id="tip-object"><b>천체</b> 우주에 있는 자연물이에요. 태양, 지구, 달이 모두 천체예요.</div>
     </div>
 
     <div class="norun">
       <span class="face" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#nrface"/></svg></span>
-      <p><b>노른이 한마디</b>5시간이면 학교 다녀올 시간도 안 되는데, 그 사이에 새 별을 찾아냈대요! 오늘 밤 하늘에도 아직 이름 없는 별이 숨어 있을까요?</p>
+      <p><b>노른이 한마디</b>5시간도 안 돼서 태양 둘레를 도는 작은 천체를 찾아냈대요! 오래된 사진 속에 아직 못 찾은 천체가 더 있을까요?</p>
     </div>
 
   </section>
@@ -976,7 +998,7 @@
         <div class="ntext">
           <span class="ntag">01 바다 기사</span>
           <p class="nnum">166<span class="u">마리</span></p>
-          <p class="nlab">드론 사진 한 장에 다 담긴 제주 남방큰돌고래</p>
+          <p class="nlab">드론 사진 한 장에서 확인한 제주 남방큰돌고래</p>
         </div>
       </div>
       <div class="nrow r2">
@@ -1048,19 +1070,19 @@
     <div class="hanja-in">
       <div class="hanja-glyph">
         <span class="glyph">水</span>
-        <span class="glyph-read">물 수</span>
+        <span class="glyph-read"><span class="reading"><span>물</span> <strong class="sound">수</strong></span></span>
       </div>
       <div class="body-text">
         <h3>물이 들어간 낱말 세 가지</h3>
         <ul>
           <li>
-            <div class="w-top"><b class="w-hanja">海水</b><span class="w-read"><span class="m">바다</span>해 <span class="m">물</span>수</span><span class="w-mean"><span class="sep">·</span>바닷물</span></div>
+            <div class="w-top"><b class="w-hanja">海水</b><span class="w-read"><span class="reading"><span class="m">바다</span> <strong class="sound">해</strong></span> <span class="reading"><span class="m">물</span> <strong class="sound">수</strong></span></span><span class="w-mean"><span class="sep">·</span>바닷물</span></div>
           </li>
           <li>
-            <div class="w-top"><b class="w-hanja">水泳</b><span class="w-read"><span class="m">물</span>수 <span class="m">헤엄칠</span>영</span><span class="w-mean"><span class="sep">·</span>물에서 헤엄치기</span></div>
+            <div class="w-top"><b class="w-hanja">水泳</b><span class="w-read"><span class="reading"><span class="m">물</span> <strong class="sound">수</strong></span> <span class="reading"><span class="m">헤엄칠</span> <strong class="sound">영</strong></span></span><span class="w-mean"><span class="sep">·</span>물에서 헤엄치기</span></div>
           </li>
           <li>
-            <div class="w-top"><b class="w-hanja">水素</b><span class="w-read"><span class="m">물</span>수 <span class="m">바탕</span>소</span><span class="w-mean"><span class="sep">·</span>물을 이루는 가스, 공기보다 아주 가벼워요</span></div>
+            <div class="w-top"><b class="w-hanja">水素</b><span class="w-read"><span class="reading"><span class="m">물</span> <strong class="sound">수</strong></span> <span class="reading"><span class="m">바탕</span> <strong class="sound">소</strong></span></span><span class="w-mean"><span class="sep">·</span>물을 이루는 가스, 공기보다 아주 가벼워요</span></div>
           </li>
         </ul>
       </div>
@@ -1072,7 +1094,7 @@
   <section class="quiz">
     <div class="quiz-head"><span class="cat">월요일 코너</span></div>
     <h2>노른이와 OX 퀴즈</h2>
-    <p class="intro">O나 X를 눌러 봐. 정답이면 해설이 짠 하고 나와. 틀려도 괜찮아, 다시 풀 수 있어!</p>
+    <p class="intro">O나 X를 눌러 정답과 해설을 확인해 봐. 맨 아래에서 세 문제를 다시 풀 수 있어!</p>
 
     <div class="ox" data-q="ox_q1" data-ans="O" data-why="맞아요! 드론으로 넓은 바다를 내려다보면서 처음으로 확인했어요. 돌고래가 갑자기 늘어난 건 아니었어요.">
       <p class="q"><span class="qi">1</span>제주 바다에서 남방큰돌고래 166마리가 한 번에 찍힌 건 이번이 처음이다.</p>
@@ -1083,7 +1105,6 @@
       <div class="ox-result" aria-live="polite">
         <span class="verdict"></span>
         <p class="explain"></p>
-        <button class="ox-again" hidden>다시 풀기</button>
       </div>
     </div>
 
@@ -1096,7 +1117,6 @@
       <div class="ox-result" aria-live="polite">
         <span class="verdict"></span>
         <p class="explain"></p>
-        <button class="ox-again" hidden>다시 풀기</button>
       </div>
     </div>
 
@@ -1109,11 +1129,13 @@
       <div class="ox-result" aria-live="polite">
         <span class="verdict"></span>
         <p class="explain"></p>
-        <button class="ox-again" hidden>다시 풀기</button>
       </div>
     </div>
 
-    <p class="tally" id="tally">OX 3문제 중 0문제 완료</p>
+    <div class="quiz-foot">
+      <p class="tally" id="tally" role="status">OX 3문제 중 0문제 완료</p>
+      <button class="ox-again" id="oxReset" type="button" hidden>다시 풀기</button>
+    </div>
   </section>
 
   <!-- 완독 진화 도장판 (12칸 · 4×3) -->
@@ -1236,7 +1258,7 @@
       <div class="kpis">
         <div class="kpi"><b>3분</b><span>완독 목표</span></div>
         <div class="kpi"><b>3~8</b><span>수준별 기사 문장 수</span></div>
-        <div class="kpi"><b>2개</b><span>기사당 낱말 풀이</span></div>
+        <div class="kpi"><b>7개</b><span>이번 호 낱말 풀이</span></div>
       </div>
 
       <h3>수준별 읽기</h3>
@@ -1263,7 +1285,7 @@
         <li>메인 기사 아래 ‘이야기 구조 맞추기’로 아이가 직접 ①②③을 배열해 봐요.</li>
         <li>다 읽으면 하단 ‘완독 진화 도장판’에 도장이 한 칸씩 찍혀요. 월 · 수 · 금 세 칸이 한 주, 3 · 6 · 9 · 12호마다 노른이가 한 단계씩 진화하고(수습 달걀 → 톡 깨진 반숙 → 후라이 노른이 → 왕관 쓴 특란 노른이) 12칸을 다 채우면 왕관 노른이가 완성돼요.</li>
         <li>기사 세 편을 다 읽은 뒤 ‘숫자로 다시 보는 오늘의 한입’에서 기사별 숫자 3개를 그림과 함께 다시 붙잡아요. 숫자는 모두 그 기사 본문에 나온 값만 씁니다.</li>
-        <li>낱말 풀이는 초등 국어 · 사회 · 과학 교과에 남는 핵심 어휘(한자어 · 개념어) 위주로 기사당 2개까지, 탭하면 그 자리에서 풀이가 열려요. 신조어 · 제도명은 본문 안에서 짧게 풀어 씁니다.</li>
+        <li>낱말 풀이에는 다른 글에서도 다시 만날 수 있는 초등 수준의 공통 어휘를 골라요. 기사에만 주로 나오는 전문어는 풀이 목록에서 빼고, 필요하면 본문에서 쉬운 말로 설명해요. 밑줄 친 낱말을 누르면 뜻을 볼 수 있어요.</li>
         <li>아이 일상 비유: 사진으로 사람 알아보기, 줄 서서 사는 인기 간식, 서울→부산 거리.</li>
       </ul>
 
@@ -1285,12 +1307,12 @@
 
       <h3>이번 호 출처</h3>
       <ul>
-        <li>기사 01 · 어린이동아 2026.12.2 「제주에 남방큰돌고래 166마리 한꺼번에!」 / 제주대학교 고래 · 해양생물보전연구센터 · 다큐제주 발표</li>
-        <li>기사 02 · 머니투데이 2026.9.23 「‘1개 7500원’ 찹쌀떡 오픈런 줄에 입이 ‘떡’…‘떡지순례’가 뜨는 이유」</li>
+        <li>기사 01 · <a href="https://kids.donga.com/news/articleView.html?idxno=170451">어린이동아 2026.12.2 「제주에 남방큰돌고래 166마리 한꺼번에!」</a> · <a href="https://www.hani.co.kr/arti/area/jeju/1289747.html">한겨레 제주 보도</a> / 제주대학교 고래 · 해양생물보전연구센터 · 다큐제주 발표</li>
+        <li>기사 02 · <a href="https://www.mt.co.kr/society/2026/09/23/2026092114023942938">머니투데이 2026.9.23 「‘1개 7500원’ 찹쌀떡 오픈런 줄에 입이 ‘떡’…‘떡지순례’가 뜨는 이유」</a></li>
         <li>기사 02 · 헤럴드경제 2026.10.4 「한정선이 쏘아올린 찹쌀떡 열풍」 · 자본시장뉴스 2026.11.23 · 매일경제 2026.11.18</li>
-        <li>기사 03 · 연합뉴스 2026.12.9 「공개데이터 AI에 주니 새 왜소행성 후보 발견」 · YTN 2026.12.9 · 앤트로픽 발표</li>
+        <li>기사 03 · 연합뉴스 2026.12.9 「공개데이터 AI에 주니 새 왜소행성 후보 발견」 · YTN 2026.12.9 · <a href="https://www.anthropic.com/research/new-dwarf-planet-hidden-in-public-data">발견에 참여한 연구자의 설명</a></li>
         <li>10초 질문 · 위키백과 ‘Monkey Day’ · World Animal Protection</li>
-        <li>사진 · 남방큰돌고래 Mike Prince / Wikimedia Commons(CC BY 2.0) · 딸기 찹쌀떡 Ocdp / Wikimedia Commons(CC0) · TESS 남쪽 하늘 NASA/MIT/TESS(퍼블릭 도메인)</li>
+        <li>사진 · <a href="https://commons.wikimedia.org/wiki/File:Indo-Pacific_Bottlenose_Dolphin_(5799713393).jpg">남방큰돌고래 Mike Prince / Wikimedia Commons</a> (크기 조정, <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>) · <a href="https://commons.wikimedia.org/wiki/File:Ichigo_daifuku_001.jpg">딸기 찹쌀떡 Ocdp / Wikimedia Commons</a>(CC0) · <a href="https://arxiv.org/abs/2611.18452">테스 관측 자료: Te Han 외, 그림 2</a> (TESS TNO-2 부분 발췌, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>)</li>
         <li>그림 · 노른이와 삽화는 이 페이지 안에서 직접 그린 SVG</li>
       </ul>
     </div>
@@ -1299,6 +1321,7 @@
   <footer>
     <p class="next"><b>다음 호 예고</b> · 수요일은 낱말 빈칸 · 맞춤법, 금요일은 영어 한 문장. 월 · 수 · 금, 아침 식탁에서 또 만나요.</p>
     <p class="say-line"><a href="prompt:노른자 한입신문 1호 봤어. 다음 호도 만들어줘">다음 호도 받아볼래요</a></p>
+    <p class="say-line"><a href="../">← 지난 호 모음</a></p>
     <p class="sign">노른자 한입신문 · 파일럿 1호 · 2026.12.14</p>
   </footer>
 </article>
@@ -1366,7 +1389,7 @@
       var open = tip.classList.toggle("on");
       w.setAttribute("aria-expanded", open ? "true" : "false");
       if (open && tip.scrollIntoView) {
-        tip.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        tip.scrollIntoView({ block: "nearest", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
       }
     });
   });
@@ -1450,6 +1473,8 @@
 
   /* ---------- OX 퀴즈 ---------- */
   var boxes = document.querySelectorAll(".ox");
+  var oxReset = document.getElementById("oxReset");
+  var oxResetters = [];
   function tally() {
     var done = 0;
     each(boxes, function (box) {
@@ -1457,7 +1482,8 @@
       if (v === "O" || v === "X") done++;
     });
     var el = document.getElementById("tally");
-    if (el) el.textContent = "OX 3문제 중 " + done + "문제 완료";
+    if (el) el.textContent = "OX " + boxes.length + "문제 중 " + done + "문제 완료";
+    if (oxReset) oxReset.hidden = done === 0;
   }
   each(boxes, function (box) {
     var key = box.getAttribute("data-q");
@@ -1467,7 +1493,6 @@
     var result = box.querySelector(".ox-result");
     var verdict = box.querySelector(".verdict");
     var explain = box.querySelector(".explain");
-    var again = box.querySelector(".ox-again");
 
     function paint(choice, animate) {
       var ok = choice === answer;
@@ -1488,7 +1513,6 @@
       result.className = "ox-result show " + (ok ? "ok" : "no");
       verdict.textContent = ok ? "정답이에요!" : "아쉬워요!";
       explain.textContent = why;
-      again.hidden = false;
     }
     function reset() {
       each(picks, function (b) {
@@ -1496,7 +1520,8 @@
         b.setAttribute("aria-pressed", "false");
       });
       result.className = "ox-result";
-      again.hidden = true;
+      verdict.textContent = "";
+      explain.textContent = "";
     }
     each(picks, function (b) {
       b.addEventListener("click", function () {
@@ -1508,10 +1533,16 @@
         tally();
       });
     });
-    again.addEventListener("click", function () { del(ik(key)); reset(); tally(); });
+    oxResetters.push(function () { del(ik(key)); reset(); });
 
     var saved = get(ik(key));
     if (saved === "O" || saved === "X") paint(saved, false);
+  });
+  if (oxReset) oxReset.addEventListener("click", function () {
+    each(oxResetters, function (reset) { reset(); });
+    tally();
+    var firstPick = document.querySelector(".ox .pick");
+    if (firstPick) firstPick.focus();
   });
   tally();
 
