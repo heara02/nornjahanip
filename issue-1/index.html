@@ -193,6 +193,9 @@
   .art img{aspect-ratio:auto;object-fit:contain;border:1px solid var(--rule2);border-radius:var(--r-3);background:var(--rule)}
   .cap{font-size:var(--fs-note);color:var(--ink2);margin:8px 0 0;line-height:var(--lh-label)}
   .cap a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+  .art.dolphin-photo{display:flow-root;margin-bottom:clamp(28px,4vw,42px)}
+  .dolphin-photo img{border-radius:var(--r-3) var(--r-3) 0 0}
+  .dolphin-photo .cap{margin:0;padding:8px 12px 10px;background:var(--soft);border:1px solid var(--rule2);border-top:0;border-radius:0 0 var(--r-3) var(--r-3)}
   .cat{display:inline-block;font-size:var(--fs-caption);font-weight:800;color:var(--paper);background:var(--ink);border-radius:var(--r-pill);padding:4px 12px}
   h2.headline{
     font-family:var(--sans);font-weight:900;font-size:var(--fs-h2);
@@ -442,7 +445,7 @@
   .ox-again{min-height:44px;padding:8px 16px;font:700 var(--fs-note)/var(--lh-label) var(--sans);color:var(--ink);background:var(--paper);border:1px solid var(--rule2);border-radius:var(--r-pill);cursor:pointer}
   .tally{margin:0;font-size:var(--fs-note);color:var(--ink2)}
 
-  /* ── 완독 진화 도장판 (12칸 · 4×3) ──────────────────────── */
+  /* ── 완독 진화 도장판 (12칸) ──────────────────────── */
   .finish{margin-top:32px;padding:0}
   .board{background:var(--paper2);border:1px solid var(--rule);border-radius:var(--r-4);padding:16px}
   .bh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
@@ -465,7 +468,8 @@
   .hero-prog{font-size:var(--fs-note);font-weight:600;line-height:var(--lh-sub);color:var(--ink2);margin:0}
   .hero-prog b{color:var(--ink);font-weight:800}
 
-  .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px}
+  .pweek{display:none}
   .ladder{display:flex;align-items:center;justify-content:space-between;padding:0 4px;margin:0 0 12px}
   .ld{width:56px;display:flex;flex-direction:column;align-items:center}
   .ld-art{width:36px;height:36px;margin:0 0 4px}
@@ -492,8 +496,26 @@
   #stampBtn:disabled{background:var(--soft);border-color:var(--rule2);color:var(--ink2);cursor:default}
   .fin-hint{font-size:var(--fs-note);font-weight:600;line-height:var(--lh-sub);color:var(--ink2);margin:12px 0 0;text-align:center}
   .fin-hint b{color:var(--ink);font-weight:800}
-  @media (min-width:820px){
-    .board{max-width:512px;margin:0 auto;padding:var(--box-pad)}
+  .board .cell,.board .cell.done{min-height:68px;height:clamp(68px,22vw,92px);aspect-ratio:auto;border:0;background:none}
+  .board .cell .no,.board .cell .mark{width:clamp(58px,19vw,76px);height:auto;aspect-ratio:1}
+  .board .cell .ms{top:50%;right:50%;transform:translate(35px,-34px)}
+  @media (min-width:744px) and (min-height:600px){
+    .board{max-width:590px;margin:0 auto;padding:var(--box-pad)}
+    .pgrid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto repeat(3,86px);gap:5px 10px}
+    .pweek{display:block;grid-row:1;text-align:center;color:var(--ink2);font-size:var(--fs-note);font-weight:700;line-height:var(--lh-label);border-bottom:1px solid var(--rule);padding-bottom:5px}
+    .board .cell,.board .cell.done{height:86px}
+    .pgrid .cell[data-n="1"]{grid-area:2/1}
+    .pgrid .cell[data-n="2"]{grid-area:3/1}
+    .pgrid .cell[data-n="3"]{grid-area:4/1}
+    .pgrid .cell[data-n="4"]{grid-area:2/2}
+    .pgrid .cell[data-n="5"]{grid-area:3/2}
+    .pgrid .cell[data-n="6"]{grid-area:4/2}
+    .pgrid .cell[data-n="7"]{grid-area:2/3}
+    .pgrid .cell[data-n="8"]{grid-area:3/3}
+    .pgrid .cell[data-n="9"]{grid-area:4/3}
+    .pgrid .cell[data-n="10"]{grid-area:2/4}
+    .pgrid .cell[data-n="11"]{grid-area:3/4}
+    .pgrid .cell[data-n="12"]{grid-area:4/4}
   }
 
   /* 아직 잠긴 단계는 색을 지운 실루엣으로 */
@@ -767,42 +789,42 @@
   <!-- 2. 메인 기사 -->
   <section class="story main">
     <div class="kicker"><span class="knum">01</span><span class="klab">메인 · 동물 · 환경</span></div>
-    <h2 class="headline">사진 한 장에 <span class="big">돌고래 166마리</span></h2>
-    <p class="deck">물 위에서 사진을 찍어 세던 방법으로는 새끼를 알아볼 수 없었어요. 그래서 이번에는 하늘로 올라가 봤어요.</p>
+    <h2 class="headline">돌고래 166마리를 <span class="big">어떻게 셌을까?</span></h2>
+    <p class="deck">헤엄치는 돌고래는 물 위로 나왔다가 다시 쏙 들어가요. 이렇게 많은 돌고래를 어떻게 한 번에 셀 수 있었을까요?</p>
 
-    <figure class="art">
+    <figure class="art dolphin-photo">
       <img src="photo-dolphin.jpg" alt="바다 위로 뛰어오르는 남방큰돌고래" width="900" height="600" loading="lazy">
-      <figcaption class="cap">물 위로 뛰어오르는 남방큰돌고래예요. 제주에서 166마리를 센 때 찍은 사진은 아니에요.</figcaption>
+      <figcaption class="cap">물 위로 뛰어오르는 남방큰돌고래예요. 제주에서 166마리를 셀 때 찍은 사진은 아니에요.</figcaption>
     </figure>
 
     <!-- 1단계 -->
     <div class="v1">
-      <p class="body">예전에는 물 위에서 사진을 찍어 다 자란 돌고래가 120마리쯤이라고 파악했어요. 그런데 새끼는 알아보기 어려웠어요.</p>
-      <p class="body">이번에는 드론을 띄워, 하늘에서 넓은 바다를 통째로 찍었어요.</p>
-      <p class="body lead">그랬더니 숨어 있던 새끼까지 166마리가 한 사진에 모였어요!</p>
+      <p class="body">예전에는 사진 속 등지느러미를 비교해 돌고래 한 마리 한 마리를 구별했어요. 새끼처럼 구별하기 어려운 돌고래는 몇 마리쯤 되는지 어림잡아 더했어요. 이렇게 센 제주 남방큰돌고래는 120마리쯤이었어요.</p>
+      <p class="body">이번엔 드론으로 넓은 바다를 위에서 찍었어요. 한 화면에서 돌고래 166마리를 셌어요.</p>
+      <p class="body lead">166은 120보다 큰 수예요. 하지만 세는 방법도 달라졌어요. 이 두 숫자만으로 돌고래가 갑자기 늘었는지는 알 수 없어요.</p>
     </div>
 
     <!-- 2단계 -->
     <div class="v2">
-      <p class="body lead">제주 바다의 다 자란 남방큰돌고래는 그동안 120마리쯤으로 알려져 있었어요.</p>
-      <p class="body">연구진은 물 위에서 등 위에 있는 지느러미 모양과 몸의 상처를 사진으로 비교하는 ‘사진 <button class="w" data-tip="tip2" aria-controls="tip2" aria-expanded="false">식별</button>법’으로 한 마리씩 알아봤어요. 그런데 새끼는 <button class="w" data-tip="tip-distinguish" aria-controls="tip-distinguish" aria-expanded="false">구별</button>하기 어려웠어요.</p>
+      <p class="body lead">지금까지 공식 집계로는 제주 바다의 남방큰돌고래가 120마리쯤이었어요.</p>
+      <p class="body">연구진은 물 위에서 등 위에 있는 지느러미 모양과 몸의 상처를 사진으로 비교하는 ‘사진 <button class="w" data-tip="tip2" aria-controls="tip2" aria-expanded="false">식별</button>법’으로 한 마리씩 알아봤어요. 그런데 새끼는 <button class="w" data-tip="tip-distinguish" aria-controls="tip-distinguish" aria-expanded="false">구별</button>하기 어려웠어요. 그래서 구별하기 어려운 돌고래는 마릿수를 어림잡아 더했어요.</p>
       <div class="word-tip" id="tip2"><b>식별</b> 여럿 중에서 맞는 것을 알아보아 가려내는 일이에요. 사진 식별법은 사진을 하나하나 비교해 ‘이 돌고래’를 알아보는 방법이에요.</div>
       <div class="word-tip" id="tip-distinguish"><b>구별</b> 서로 다른 점을 보고 나누는 일이에요. 모양을 보고 비슷한 물건을 서로 구별할 수 있어요.</div>
       <p class="body lead">이번에는 눈을 하늘로 돌렸어요.</p>
       <p class="body">제주대학교 고래 · 해양생물보전연구센터와 다큐제주가 제주시 구좌읍 평대리 앞바다에 드론을 띄웠어요.</p>
-      <p class="body lead">드론이 찍은 사진 한 장에 새끼를 포함해 166마리가 한꺼번에 담겼어요.</p>
-      <p class="body">돌고래가 갑자기 늘어난 게 아니라, 새끼까지 한눈에 볼 수 있는 방법으로 더 많이 확인한 거예요.</p>
+      <p class="body lead">드론으로 찍은 화면 하나에 남방큰돌고래 166마리가 한꺼번에 담겼어요.</p>
+      <p class="body">드론은 넓은 바다를 위에서 한눈에 볼 수 있어요. 예전과 세는 방법이 다르기 때문에, 두 숫자만으로 돌고래가 갑자기 늘었는지는 알 수 없어요.</p>
       <p class="body">연구진은 아직 찍히지 않은 돌고래가 10마리쯤 더 있을 것으로 보며, 앞으로도 드론과 사진 식별법을 함께 써서 제주 돌고래를 지킬 계획이에요.</p>
     </div>
 
     <div class="norun">
       <span class="face" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#nrface"/></svg></span>
-      <p><b>노른이 한마디</b>드론이 위에서 보고 있으니, 돌고래 숨바꼭질은 이제 끝난 모양이에요. 다음에 세면 176마리일까요?</p>
+      <p><b>노른이 한마디</b>드론이 하늘에서 봐도 물속에 숨은 돌고래는 놓칠 수 있대요. 돌고래와의 숨바꼭질은 아직 안 끝났네요!</p>
     </div>
 
     <div class="wonder">
       <span class="t">아직 궁금해요</span>
-      드론으로 다시 세면 숫자가 또 바뀔까요? 찍히지 않은 10마리는 어디에서 헤엄치고 있을까요?
+      드론으로 다시 세면 숫자가 또 바뀔까요? 물속에 있어서 화면에 안 잡힌 돌고래는 어떻게 셀 수 있을까요?
     </div>
 
     <!-- 이야기 구조 맞추기 -->
@@ -834,13 +856,13 @@
 
       <div class="sg-set v1">
         <button class="sg-card" data-set="a" data-order="2">이번에는 드론을 띄워 하늘에서 바다를 내려다봤어요.</button>
-        <button class="sg-card" data-set="a" data-order="3">새끼까지 <span class="nowrap">166마리</span>가 한 사진에 모였어요.</button>
-        <button class="sg-card" data-set="a" data-order="1">물 위에서 찍은 사진으로 다 자란 돌고래가 <span class="nowrap">120마리</span>쯤이라고 알았어요.</button>
+        <button class="sg-card" data-set="a" data-order="3">드론이 찍은 한 화면에서 <span class="nowrap">166마리</span>를 셌어요.</button>
+        <button class="sg-card" data-set="a" data-order="1">사진으로 돌고래를 구별하고, 구별하기 어려운 돌고래는 어림잡아 더해 <span class="nowrap">120마리</span>쯤으로 셌어요.</button>
       </div>
       <div class="sg-set v2">
         <button class="sg-card" data-set="b" data-order="2">이번에는 눈을 하늘로 돌려, 드론으로 바다를 내려다봤어요.</button>
-        <button class="sg-card" data-set="b" data-order="3">사진 한 장에서 새끼까지 모두 <span class="nowrap">166마리</span>를 확인했어요.</button>
-        <button class="sg-card" data-set="b" data-order="1">사진 식별법으로 한 마리씩 알아봤지만, 새끼는 구별하지 못했어요.</button>
+        <button class="sg-card" data-set="b" data-order="3">드론이 찍은 한 화면에서 <span class="nowrap">166마리</span>를 확인했어요.</button>
+        <button class="sg-card" data-set="b" data-order="1">사진 식별법으로 한 마리씩 구별하고, 새끼처럼 구별하기 어려운 돌고래는 마릿수를 어림잡아 더했어요.</button>
       </div>
 
       <p class="sg-msg" id="sgMsg"></p>
@@ -1087,7 +1109,7 @@
         </ul>
       </div>
     </div>
-    <p class="ex"><span class="ex-tag">예문</span><span class="ex-txt"><span style="white-space:nowrap">“제주의</span> <b>海水</b><span class="gloss">(해수)</span>에는 돌고래가 166마리 살아요.”</span></p>
+    <p class="ex"><span class="ex-tag">예문</span><span class="ex-txt"><span style="white-space:nowrap">“제주의</span> <b>海水</b><span class="gloss">(해수)</span> 위로 돌고래가 뛰어올라요.”</span></p>
   </section>
 
   <!-- 5. OX 퀴즈 -->
@@ -1096,7 +1118,7 @@
     <h2>노른이와 OX 퀴즈</h2>
     <p class="intro">O나 X를 눌러 정답과 해설을 확인해 봐. 맨 아래에서 세 문제를 다시 풀 수 있어!</p>
 
-    <div class="ox" data-q="ox_q1" data-ans="O" data-why="맞아요! 드론으로 넓은 바다를 내려다보면서 처음으로 확인했어요. 돌고래가 갑자기 늘어난 건 아니었어요.">
+    <div class="ox" data-q="ox_q1" data-ans="O" data-why="드론이 찍은 한 화면에서 166마리를 확인한 건 이번이 처음이에요. 예전과 세는 방법이 달라서, 이 숫자만으로 돌고래가 갑자기 늘었는지는 알 수 없어요.">
       <p class="q"><span class="qi">1</span>제주 바다에서 남방큰돌고래 166마리가 한 번에 찍힌 건 이번이 처음이다.</p>
       <div class="picks">
         <button class="pick" data-v="O" aria-pressed="false">O</button>
@@ -1138,7 +1160,7 @@
     </div>
   </section>
 
-  <!-- 완독 진화 도장판 (12칸 · 4×3) -->
+  <!-- 완독 진화 도장판 (12칸) -->
   <svg class="defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
     <symbol id="evo1" viewBox="10 8 100 104"><path d="M60 20 C79 20 91 47 91 69 C91 91 77 105 60 105 C43 105 29 91 29 69 C29 47 41 20 60 20 Z" fill="#fffdf6" stroke="#2d231a" stroke-width="2.4" stroke-linejoin="round"/>
   <circle cx="47" cy="43" r="1.8" fill="#e7d8ba"/>
@@ -1211,6 +1233,10 @@
       </div>
 
       <div class="pgrid">
+        <span class="pweek" aria-hidden="true">1주차</span>
+        <span class="pweek" aria-hidden="true">2주차</span>
+        <span class="pweek" aria-hidden="true">3주차</span>
+        <span class="pweek" aria-hidden="true">4주차</span>
           <div class="cell" data-n="1"><span class="no"><span>1호</span><span class="no-day">월</span></span><span class="mark" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#evo1"/></svg></span>
         </div>
           <div class="cell" data-n="2"><span class="no"><span>2호</span><span class="no-day">수</span></span><span class="mark" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#evo1"/></svg></span>
@@ -1242,7 +1268,7 @@
       </div>
 
       <button id="stampBtn">오늘 신문 다 읽었어요!</button>
-      <p class="fin-hint" id="finHint">한 줄이 한 주예요. <b>월 · 수 · 금</b> 세 칸을 채우면 노른이가 한 단계 자라고, 네 줄을 다 채우면 <b>왕관 노른이</b>!</p>
+      <p class="fin-hint" id="finHint"><b>월 · 수 · 금</b> 도장 세 개를 모으면 노른이가 한 단계 자라요. 12칸을 다 채우면 <b>왕관 노른이</b>!</p>
     </div>
   </section>
 

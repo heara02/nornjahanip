@@ -445,7 +445,7 @@
   .ox-again{min-height:44px;padding:8px 16px;font:700 var(--fs-note)/var(--lh-label) var(--sans);color:var(--ink);background:var(--paper);border:1px solid var(--rule2);border-radius:var(--r-pill);cursor:pointer}
   .tally{margin:0;font-size:var(--fs-note);color:var(--ink2)}
 
-  /* ── 완독 진화 도장판 (12칸 · 4×3) ──────────────────────── */
+  /* ── 완독 진화 도장판 (12칸) ──────────────────────── */
   .finish{margin-top:32px;padding:0}
   .board{background:var(--paper2);border:1px solid var(--rule);border-radius:var(--r-4);padding:16px}
   .bh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
@@ -468,7 +468,8 @@
   .hero-prog{font-size:var(--fs-note);font-weight:600;line-height:var(--lh-sub);color:var(--ink2);margin:0}
   .hero-prog b{color:var(--ink);font-weight:800}
 
-  .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 8px}
+  .pweek{display:none}
   .ladder{display:flex;align-items:center;justify-content:space-between;padding:0 4px;margin:0 0 12px}
   .ld{width:56px;display:flex;flex-direction:column;align-items:center}
   .ld-art{width:36px;height:36px;margin:0 0 4px}
@@ -495,8 +496,26 @@
   #stampBtn:disabled{background:var(--soft);border-color:var(--rule2);color:var(--ink2);cursor:default}
   .fin-hint{font-size:var(--fs-note);font-weight:600;line-height:var(--lh-sub);color:var(--ink2);margin:12px 0 0;text-align:center}
   .fin-hint b{color:var(--ink);font-weight:800}
-  @media (min-width:820px){
-    .board{max-width:512px;margin:0 auto;padding:var(--box-pad)}
+  .board .cell,.board .cell.done{min-height:68px;height:clamp(68px,22vw,92px);aspect-ratio:auto;border:0;background:none}
+  .board .cell .no,.board .cell .mark{width:clamp(58px,19vw,76px);height:auto;aspect-ratio:1}
+  .board .cell .ms{top:50%;right:50%;transform:translate(35px,-34px)}
+  @media (min-width:744px) and (min-height:600px){
+    .board{max-width:590px;margin:0 auto;padding:var(--box-pad)}
+    .pgrid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto repeat(3,86px);gap:5px 10px}
+    .pweek{display:block;grid-row:1;text-align:center;color:var(--ink2);font-size:var(--fs-note);font-weight:700;line-height:var(--lh-label);border-bottom:1px solid var(--rule);padding-bottom:5px}
+    .board .cell,.board .cell.done{height:86px}
+    .pgrid .cell[data-n="1"]{grid-area:2/1}
+    .pgrid .cell[data-n="2"]{grid-area:3/1}
+    .pgrid .cell[data-n="3"]{grid-area:4/1}
+    .pgrid .cell[data-n="4"]{grid-area:2/2}
+    .pgrid .cell[data-n="5"]{grid-area:3/2}
+    .pgrid .cell[data-n="6"]{grid-area:4/2}
+    .pgrid .cell[data-n="7"]{grid-area:2/3}
+    .pgrid .cell[data-n="8"]{grid-area:3/3}
+    .pgrid .cell[data-n="9"]{grid-area:4/3}
+    .pgrid .cell[data-n="10"]{grid-area:2/4}
+    .pgrid .cell[data-n="11"]{grid-area:3/4}
+    .pgrid .cell[data-n="12"]{grid-area:4/4}
   }
 
   /* 아직 잠긴 단계는 색을 지운 실루엣으로 */
@@ -770,8 +789,8 @@
   <!-- 2. 메인 기사 -->
   <section class="story main">
     <div class="kicker"><span class="knum">01</span><span class="klab">메인 · 동물 · 환경</span></div>
-    <h2 class="headline">바다 달팽이가 <span class="big">옷을 고른다</span></h2>
-    <p class="deck">달팽이에게 껍데기 장식은 옷과 같아요. 물속 200m에서 만난 달팽이는 어떤 옷을 골랐을까요?</p>
+    <h2 class="headline">돌이 더 많은데, 달팽이는 <span class="big">뭘 골랐을까?</span></h2>
+    <p class="deck">옷에 배지를 붙이듯, 바다 달팽이는 자기 껍데기에 장식을 붙여요. 바닷속에서 뭘 주워 붙이는지 연구진이 살펴봤어요.</p>
 
     <figure class="art">
       <img src="photo-shell.jpg" alt="연구진이 바닷속에서 채집한 살아 있는 지게꾼고둥. 껍데기 가장자리에 여러 조각이 붙어 있다." width="774" height="516">
@@ -780,11 +799,9 @@
 
     <!-- 1단계 -->
     <div class="v1">
-      <p class="body">바닷속에 사는 달팽이 ‘지게꾼고둥’이 있어요. 이 달팽이는 조개껍데기와 작은 돌을 자기 등에 붙이고 다녀요.</p>
-      <p class="body lead">예전에는 이 달팽이가 주변에 있는 것을 아무거나 붙인다고 생각했어요.</p>
-      <p class="body lead">그런데 연구진이 잠수정을 타고 바닷속으로 내려가, 살아 있는 달팽이 23마리를 만났어요.</p>
-      <p class="body lead">달팽이는 주변에 작은 돌이 훨씬 많은데도, 드문 조개껍데기를 골라서 붙이고 있었어요!</p>
-      <p class="body">달팽이도 마음에 드는 옷을 골라 입는 거예요.</p>
+      <p class="body">바다에 사는 달팽이 중에 지게꾼고둥이 있어요. 자기 껍데기에 작은 돌이나 조개껍데기를 붙여요.</p>
+      <p class="body">예전엔 가까이에 있는 걸 아무거나 붙인다고 생각했어요. 연구진은 잠수정을 타고 바닷속으로 내려가 살아 있는 달팽이 23마리와 주변에 놓인 것들을 살펴봤어요.</p>
+      <p class="body lead">주변에 작은 돌이 훨씬 많았어요. 그런데 달팽이는 찾기 힘든 조개껍데기를 골라 붙였어요. 가까이에 있는 걸 아무거나 붙인 게 아니었어요.</p>
     </div>
 
     <!-- 2단계 -->
@@ -1116,7 +1133,7 @@
     </div>
   </section>
 
-  <!-- 완독 진화 도장판 (12칸 · 4×3) -->
+  <!-- 완독 진화 도장판 (12칸) -->
   <svg class="defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
     <symbol id="evo1" viewBox="10 8 100 104"><path d="M60 20 C79 20 91 47 91 69 C91 91 77 105 60 105 C43 105 29 91 29 69 C29 47 41 20 60 20 Z" fill="#fffdf6" stroke="#2d231a" stroke-width="2.4" stroke-linejoin="round"/>
   <circle cx="47" cy="43" r="1.8" fill="#e7d8ba"/>
@@ -1189,6 +1206,10 @@
       </div>
 
       <div class="pgrid">
+        <span class="pweek" aria-hidden="true">1주차</span>
+        <span class="pweek" aria-hidden="true">2주차</span>
+        <span class="pweek" aria-hidden="true">3주차</span>
+        <span class="pweek" aria-hidden="true">4주차</span>
           <div class="cell" data-n="1"><span class="no"><span>1호</span><span class="no-day">월</span></span><span class="mark" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#evo1"/></svg></span>
         </div>
           <div class="cell" data-n="2"><span class="no"><span>2호</span><span class="no-day">수</span></span><span class="mark" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#evo1"/></svg></span>
@@ -1220,7 +1241,7 @@
       </div>
 
       <button id="stampBtn">오늘 신문 다 읽었어요!</button>
-      <p class="fin-hint" id="finHint">한 줄이 한 주예요. <b>월 · 수 · 금</b> 세 칸을 채우면 노른이가 한 단계 자라고, 네 줄을 다 채우면 <b>왕관 노른이</b>!</p>
+      <p class="fin-hint" id="finHint"><b>월 · 수 · 금</b> 도장 세 개를 모으면 노른이가 한 단계 자라요. 12칸을 다 채우면 <b>왕관 노른이</b>!</p>
     </div>
   </section>
 
