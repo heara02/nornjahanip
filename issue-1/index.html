@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>노른자 한입신문 · 제1호</title>
+<style>
+  /* ==========================================================================
+     디자인 시스템 (베이스 룰)
+     · 폰트 3종 역할 고정
+         --display (Do Hyeon) : 신문 제호 + 보너스 코너 큰 숫자
+         --serif   (Hahmlet)  : 한자 · 도장 · 날짜 줄
+         --sans    (Pretendard): 본문·제목·말풍선·버튼·배지·팁·캡션 = 나머지 전부
+     · 타입 스케일 12 / 13 / 15 / 17 / 20 / 제목 clamp(21~26) / 숫자 clamp(34~44)
+       행간 제목 1.3 · 라벨 1.5 · 보조문장 1.65 · 본문 1.7
+     · 여백 4px 배수, 라운딩 8 / 12 / 16 / pill, 테두리 1px(헤어라인) · 2px(강조)
+     · 줄바꿈: 본문 문단 = 자연 줄바꿈(normal), 제목·배지·버튼·라벨 = keep-all
+     ========================================================================== */
+  :root{
+    /* 색 */
+    --paper:#f6efe0;  --paper2:#fdf8ec;
+    --ink:#241b12;    --ink2:#6d5b45;      /* 종이 위 5.7:1 */
+    --rule:#d9c8ac;   --rule2:#bda57f;
+    --accent:#bf3b26;
+    --sea:#256f8a;    --ok:#2c7346; --no:#a8402c;
+    --gold:#8a6516;                         /* 종이 위 4.6:1 (구 #b98a26 = 2.7:1) */
+    --soft:rgba(189,165,127,.17);
+
+    /* 폰트 3종 */
+    --sans:"Pretendard",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    --serif:"Hahmlet","Pretendard",serif;
+    --display:"Do Hyeon","Pretendard",sans-serif;
+
+    /* 타입 스케일 */
+    --fs-caption:12px;
+    --fs-note:13px;
+    --fs-sub:15px;
+    --fs-body:17px;
+    --fs-title:20px;
+    --fs-h2:clamp(21px,5.6vw,26px);
+    --fs-num:clamp(34px,10.6vw,44px);
+    --fs-mast:clamp(34px,11.9vw,48px);   /* 390px에서 46.4px — 제호 2단계 업 */
+
+    --lh-title:1.3;
+    --lh-label:1.5;
+    --lh-sub:1.65;
+    --lh-body:1.7;
+
+    /* 라운딩 */
+    --r-2:8px; --r-3:12px; --r-4:16px; --r-pill:999px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#15110c; --paper2:#1e1811;
+      --ink:#f4ead6;   --ink2:#bda98d;      /* 8.3:1 */
+      --rule:#3b3025;  --rule2:#5a4a37;
+      --accent:#e8705a;
+      --sea:#7ec2d8;   --ok:#7dc79a; --no:#e8846c;
+      --gold:#dcb45a;                        /* 9.0:1 */
+      --soft:rgba(235,215,180,.11);
+    }
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background-color:var(--paper);
+    background-image:radial-gradient(circle at 1px 1px, rgba(80,60,30,.05) 1px, transparent 0);
+    background-size:4px 4px;
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:var(--fs-body);
+    line-height:var(--lh-body);
+    word-break:normal;            /* 본문 문단: 줄 끝까지 채우는 자연 줄바꿈 */
+    overflow-wrap:break-word;
+    padding-bottom:calc(32px + env(safe-area-inset-bottom));
+    overflow-x:hidden;
+  }
+  @media (prefers-color-scheme: dark){
+    body{background-image:radial-gradient(circle at 1px 1px, rgba(255,240,210,.045) 1px, transparent 0);}
+  }
+
+  /* 제목·배지·버튼·짧은 라벨만 단어 단위로 묶는다 */
+  h1,h2,h3,h4,summary,
+  .knum,.klab,.cat,.tag,.ntag,.structure,.sg-slots span,
+  .lvl,.qbtn,.pick,#stampBtn,.greet-line,.nnum,.kpi b,.kpi span,
+  .bh-k,.bh-n,.hero-name,.ld-n,.cell .no,.fin-hint{
+    word-break:keep-all;
+    overflow-wrap:break-word;
+  }
+  /* 문장이 들어가는 곳은 자연 줄바꿈 (줄 끝이 텅 비지 않게) */
+  .body,.deck,.explain,.wonder,.guide,.sg-msg,.sg-card,
+  .word-tip,.nums-sub,.cap,.src,.anniv p,.ox .q,
+  .note p,.note li,.answer p{word-break:normal}
+
+  .paper{max-width:540px;margin:0 auto;padding:0 20px}
+  @media (min-width:820px){
+    .paper{max-width:860px;padding:0 32px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start}
+  }
+
+  /* ── masthead ───────────────────────────────────────────── */
+  .mast{padding-top:calc(env(safe-area-inset-top, 24px) + 64px)}
+  .mast-title{text-align:center;padding:0}
+  .mast-title h1{
+    position:relative;display:inline-block;
+    font-family:var(--display),var(--sans);font-weight:400;
+    font-size:var(--fs-mast);letter-spacing:-.045em;
+    margin:0;line-height:1.12;white-space:nowrap;
+  }
+  .stamp-no{position:absolute;right:-16px;top:-12px;width:44px;line-height:0;pointer-events:none;transform:rotate(-15.5deg);transform-origin:54% 58%}
+  .stamp-no svg{display:block;width:100%;height:auto;overflow:visible}
+  /* 인주는 종이에 스며든 반투명 잉크 — 제1호 글자는 mask로 뚫어 뒤 제호가 비친다 */
+  .stamp-no .s-ink{stop-color:var(--accent)}
+  .stamp-no .s-ink-g{mix-blend-mode:multiply;opacity:.72}
+  .stamp-no .s-grain{fill:var(--paper);stroke:var(--paper);stroke-linecap:round}
+  .stamp-no .s-hole{fill:#000;font-family:var(--serif);font-weight:800;font-size:13px;letter-spacing:.02em}
+  .stamp-no .s-soft{opacity:.45}
+  .stamp-no .s-bleed{fill:var(--accent);stroke:var(--accent);stroke-linecap:round;opacity:.9}
+  .stamp-no .s-flecks{fill:var(--accent);stroke:var(--accent);stroke-linecap:round}
+  @media (prefers-color-scheme: dark){
+    .stamp-no .s-ink-g{mix-blend-mode:normal;opacity:.9}
+    .stamp-no .s-grain{fill:var(--paper);stroke:var(--paper)}
+  }
+  .mast-meta{
+    margin:4px 0 0;text-align:center;
+    font-family:var(--serif);font-size:var(--fs-caption);line-height:var(--lh-label);
+    letter-spacing:.02em;color:var(--ink2);
+  }
+  .mast-rule{height:4px;margin:12px 0 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink)}
+  /* 넓은 화면에서는 제호를 한 단계 더 — 기본 규칙 뒤에 둬야 실제로 적용된다 */
+  @media (min-width:820px){
+    .mast-title h1{font-size:56px}
+    .stamp-no{width:52px;right:-18px;top:-6px}
+  }
+
+  /* ── greeting ───────────────────────────────────────────── */
+  .greet{display:flex;align-items:center;gap:8px;margin:16px 0 0}
+  .greet-art{width:88px;flex:0 0 88px}
+  .greet-art svg{width:100%;height:auto;display:block}
+  .greet-line{
+    position:relative;flex:1;min-width:0;margin:0;
+    font-size:var(--fs-sub);line-height:var(--lh-label);color:var(--ink2);
+    background:var(--paper2);border:1px solid var(--rule2);
+    border-radius:var(--r-4);padding:12px;
+  }
+  .greet-line::before{
+    content:"";position:absolute;left:-6px;top:50%;margin-top:-6px;
+    width:12px;height:12px;background:var(--paper2);
+    border-left:1px solid var(--rule2);border-bottom:1px solid var(--rule2);
+    transform:rotate(45deg);border-radius:2px;
+  }
+  .greet-line b{font-weight:800;color:var(--accent);margin-right:4px}
+  .greet-line .nowrap{white-space:nowrap}
+  .line-bubble{display:flex;align-items:center;gap:8px;margin:24px 0 4px}
+  .line-bubble .face{width:32px;flex:0 0 32px}
+  .line-bubble .face svg{width:100%;height:auto;display:block}
+  .line-bubble .txt{
+    font-size:var(--fs-sub);font-weight:600;line-height:var(--lh-label);color:var(--ink);
+    background:var(--paper2);border:1px solid var(--rule2);
+    border-radius:var(--r-3);padding:8px 12px;
+  }
+
+  /* ── level switch ───────────────────────────────────────── */
+  .lvlseg{display:flex;gap:4px;margin:16px 0 0;padding:4px;background:var(--paper2);border-radius:var(--r-pill)}
+  .lvl{
+    flex:1;display:flex;align-items:center;justify-content:center;gap:4px;
+    font-family:var(--sans);font-size:var(--fs-note);line-height:var(--lh-label);font-weight:700;
+    padding:12px 4px;border-radius:var(--r-pill);border:0;background:transparent;color:var(--ink2);
+    cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .lvl[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+  .lvl-ico{flex:0 0 20px;width:20px;line-height:0}
+  .lvl-ico svg{width:100%;height:auto;display:block}
+
+  /* ── section bits ───────────────────────────────────────── */
+  .kicker{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+  .knum{
+    display:inline-block;
+    font-family:var(--sans);font-size:var(--fs-caption);line-height:1.2;font-weight:900;
+    color:var(--paper);background:var(--grp,var(--accent));
+    border-radius:var(--r-2);padding:4px 12px;letter-spacing:.04em;white-space:nowrap;
+  }
+  .kicker .klab{font-size:var(--fs-caption);font-weight:800;letter-spacing:.12em;color:var(--ink)}
+  .src{font-size:var(--fs-caption);color:var(--ink2);line-height:var(--lh-label);margin:12px 0 0}
+  .art{border:1px solid var(--rule2);border-radius:var(--r-3);overflow:hidden;margin:16px 0 0;background:var(--rule)}
+  .art svg,.art img{display:block;width:100%;height:auto}
+  .art img{aspect-ratio:3/2;object-fit:cover}
+  .cap{font-size:var(--fs-caption);color:var(--ink2);margin:8px 0 0;line-height:var(--lh-label)}
+  .cat{display:inline-block;font-size:var(--fs-caption);font-weight:800;color:var(--paper);background:var(--ink);border-radius:var(--r-pill);padding:4px 12px}
+  h2.headline{
+    font-family:var(--sans);font-weight:900;font-size:var(--fs-h2);
+    line-height:var(--lh-title);letter-spacing:-.03em;margin:12px 0 8px;
+  }
+  h2.headline .big{color:var(--accent)}
+  .deck{
+    font-size:var(--fs-sub);line-height:var(--lh-sub);color:var(--ink2);
+    margin:0;padding-left:12px;border-left:4px solid var(--rule2);
+  }
+  .body{font-size:var(--fs-body);line-height:var(--lh-body);margin:16px 0 0}
+  .body.lead{font-weight:700}
+  button.w{font:inherit;color:inherit;background:none;border:0;padding:0;border-bottom:2px dotted var(--accent);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  button.w::after{content:"?";font-size:var(--fs-caption);vertical-align:super;color:var(--accent);font-weight:700;margin-left:1px}
+  .word-tip{
+    display:none;margin:8px 0 0;background:var(--paper2);
+    border:2px dashed var(--rule2);border-radius:var(--r-3);
+    padding:12px;font-size:var(--fs-sub);line-height:var(--lh-sub);
+  }
+  .word-tip.on{display:block}
+  .word-tip b{color:var(--accent)}
+  .v1,.v2{display:block}
+  body.lv1 .v2{display:none}
+  body.lv2 .v1{display:none}
+
+  /* ── 10초 질문 ──────────────────────────────────────────── */
+  .anniv{margin-top:16px;padding:16px;background:var(--paper2);border-radius:var(--r-4)}
+  .anniv-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .anniv .tag{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-caption);font-weight:800;letter-spacing:.04em;color:var(--gold)}
+  .anniv h2{font-family:var(--sans);font-weight:800;font-size:var(--fs-body);line-height:var(--lh-label);margin:0;letter-spacing:-.02em}
+  .anniv h2 em{font-style:normal;color:var(--accent)}
+  .anniv p{margin:0;font-size:var(--fs-sub);line-height:var(--lh-sub)}
+  .anniv .src{margin-top:8px}
+  .answer{display:none;margin-top:12px;padding:12px 16px;background:var(--soft);border-radius:var(--r-3);animation:pop .25s ease-out}
+  .answer.on{display:block}
+  .answer p{margin:0}
+  .answer b{color:var(--accent)}
+  .qbtn{
+    display:inline-block;
+    font-family:var(--sans);font-weight:700;font-size:var(--fs-sub);line-height:var(--lh-label);
+    padding:8px 16px;border-radius:var(--r-pill);
+    border:2px solid var(--gold);background:transparent;color:var(--gold);
+    cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap;
+  }
+  .qbtn:disabled{opacity:.6;cursor:default}
+
+  /* ── 기사 카드 ──────────────────────────────────────────── */
+  .story{
+    position:relative;margin-top:24px;padding:20px 16px 24px;
+    border-radius:var(--r-4);
+    background-color:var(--paper2);
+    background-image:radial-gradient(130% 72% at 4% 0%, var(--wash,transparent), transparent 62%);
+    box-shadow:0 0 0 1px rgba(189,165,127,.30), 0 12px 24px -20px rgba(70,45,15,.55);
+  }
+  .story.main{--grp:var(--sea);--wash:rgba(42,127,158,.075);margin-top:24px}
+  .story.interest{--grp:var(--accent);--wash:rgba(191,59,38,.06)}
+  .story.short{--grp:#5a6ea8;--wash:rgba(90,110,168,.08)}
+  .story .word-tip,.story .structure,.story .sortgame{background:var(--soft)}
+  @media (prefers-color-scheme: dark){
+    .story{box-shadow:0 0 0 1px rgba(240,220,180,.10), 0 14px 28px -22px #000}
+    .story .word-tip{background:var(--paper2)}
+    .story.main{--wash:rgba(126,194,216,.09)}
+    .story.interest{--wash:rgba(232,112,90,.07)}
+    .story.short{--wash:rgba(150,170,225,.09)}
+  }
+  @media (min-width:820px){
+    .story{padding:28px 32px 32px}
+  }
+  .structure{
+    display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px;
+    font-size:var(--fs-caption);line-height:var(--lh-label);color:var(--ink2);
+    margin-top:16px;padding:4px 12px;background:var(--paper2);
+    border-radius:var(--r-pill);max-width:100%;
+  }
+  .structure b{color:var(--accent);font-weight:700}
+  .wonder{margin-top:16px;border-left:4px solid var(--gold);padding:0 0 0 12px;font-size:var(--fs-sub);line-height:var(--lh-body)}
+  .wonder .t{font-size:var(--fs-note);font-weight:700;color:var(--gold);display:block;margin-bottom:4px}
+
+  /* ── 노른이 한마디 ─────────────────────────────────────── */
+  .norun{
+    display:flex;align-items:flex-start;gap:8px;margin:16px 0 0;padding:12px;
+    background:var(--soft);border:1px dashed var(--rule2);border-radius:var(--r-3);
+  }
+  .norun .face{flex:0 0 28px;width:28px;line-height:0}
+  .norun .face svg{display:block;width:100%;height:auto}
+  .norun p{margin:0;min-width:0;font-size:var(--fs-sub);line-height:var(--lh-sub)}
+  .norun b{display:block;font-size:var(--fs-caption);font-weight:800;line-height:var(--lh-label);letter-spacing:.04em;color:var(--accent);margin-bottom:4px}
+
+  /* ── 이야기 구조 맞추기 ─────────────────────────────────── */
+  .sortgame{margin-top:24px;padding:16px;background:var(--paper2);border-radius:var(--r-4)}
+  .sortgame .sg-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .sortgame .sg-head .face{width:24px;flex:0 0 24px}
+  .sortgame .sg-head .face svg{width:100%;height:auto;display:block}
+  .sortgame h3{font-family:var(--sans);font-weight:900;font-size:var(--fs-body);line-height:var(--lh-title);margin:0;letter-spacing:-.03em}
+  .sortgame .guide{font-size:var(--fs-sub);color:var(--ink2);margin:4px 0 12px;line-height:var(--lh-sub)}
+  .sg-slots{display:flex;gap:8px;margin-bottom:8px}
+  .sg-slots span{flex:1;text-align:center;font-size:var(--fs-caption);line-height:var(--lh-label);color:var(--ink2);background:rgba(189,165,127,.16);border-radius:var(--r-2);padding:4px}
+  .sg-card{
+    position:relative;display:block;width:100%;text-align:left;
+    font-family:var(--sans);font-size:var(--fs-sub);line-height:var(--lh-sub);
+    padding:16px 16px 16px 56px;margin-bottom:8px;   /* 번호 원(16~44px)과 글자 사이 12px */
+    border:2px solid var(--ink);border-radius:var(--r-3);
+    background:var(--paper);color:var(--ink);
+    cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .sg-card::before{
+    content:"";position:absolute;left:16px;top:16px;
+    width:28px;height:28px;border-radius:50%;
+    border:2px dashed var(--rule2);
+  }
+  .sg-card[data-n]::before{
+    content:attr(data-n);border:0;background:var(--accent);color:#fff;
+    font-size:var(--fs-caption);font-weight:800;line-height:28px;text-align:center;
+  }
+  .sg-card.done{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .sg-card.done::before{background:var(--paper);color:var(--ink)}
+  .sg-card.shake{animation:shake .3s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+  .sg-msg{font-size:var(--fs-sub);line-height:var(--lh-sub);margin:8px 0 0;font-weight:600;color:var(--ink)}
+  .sg-msg.good{color:var(--ok)}
+  .sg-msg.bad{color:var(--no)}
+  .sg-reset{font-size:var(--fs-note);color:var(--ink2);background:none;border:0;text-decoration:underline;padding:12px 0 0;cursor:pointer}
+
+  /* ── 보너스: 숫자로 다시 보기 ───────────────────────────── */
+  .nums{
+    margin-top:32px;padding:20px 16px;background:var(--paper2);
+    border:2px solid var(--ink);border-radius:var(--r-4);
+    box-shadow:0 16px 24px -24px rgba(70,45,15,.9);
+  }
+  .nums-head{display:block}
+  .nums-head h2{
+    font-family:var(--sans);font-weight:900;font-size:var(--fs-h2);
+    line-height:var(--lh-title);letter-spacing:-.03em;margin:0;
+  }
+  .nums-head .hl{background:linear-gradient(transparent 58%, rgba(248,198,46,.55) 58%);padding-bottom:0;white-space:nowrap}
+  .nums-sub{font-size:var(--fs-note);line-height:var(--lh-sub);color:var(--ink2);margin:8px 0 0}
+  .nums-list{margin-top:16px;display:grid;gap:12px}
+  .nrow{
+    display:flex;align-items:center;gap:12px;padding:12px;border-radius:var(--r-4);
+    background:var(--tint);box-shadow:inset 0 0 0 2px var(--tline);
+  }
+  .nart{flex:0 0 84px;width:84px;height:84px;border-radius:var(--r-3);background:var(--paper);box-shadow:inset 0 0 0 2px var(--tline);overflow:hidden}
+  .nart svg{display:block;width:100%;height:100%}
+  .ntext{flex:1;min-width:0}
+  .ntag{display:inline-block;font-size:var(--fs-caption);font-weight:800;letter-spacing:.02em;color:var(--tstrong);background:var(--paper);border-radius:var(--r-pill);padding:4px 8px}
+  .nnum{display:flex;align-items:baseline;gap:4px;font-family:var(--display),var(--sans);font-weight:400;font-size:var(--fs-num);line-height:1.1;letter-spacing:-.02em;color:var(--tstrong);margin:4px 0}
+  .nnum .u{font-family:var(--sans);font-size:var(--fs-note);font-weight:900;letter-spacing:-.01em;color:var(--ink)}
+  .nlab{font-size:var(--fs-sub);line-height:var(--lh-label);margin:0;font-weight:600}
+  .nrow.r1{--tint:rgba(42,127,158,.11);--tline:rgba(42,127,158,.34);--tstrong:var(--sea)}
+  .nrow.r2{--tint:rgba(191,59,38,.09);--tline:rgba(191,59,38,.30);--tstrong:var(--accent)}
+  .nrow.r3{--tint:rgba(90,110,168,.10);--tline:rgba(90,110,168,.32);--tstrong:#4d5f96}
+  @media (prefers-color-scheme: dark){
+    .nrow.r1{--tint:rgba(126,194,216,.12);--tline:rgba(126,194,216,.30)}
+    .nrow.r2{--tint:rgba(232,112,90,.11);--tline:rgba(232,112,90,.28)}
+    .nrow.r3{--tint:rgba(150,170,225,.12);--tline:rgba(150,170,225,.30);--tstrong:#96aae1}
+  }
+  @media (min-width:820px){
+    .nums{padding:24px}
+    .nums-list{grid-template-columns:1fr 1fr 1fr;gap:12px}
+    .nrow{flex-direction:column;align-items:stretch;gap:12px;padding:16px}
+    .nart{flex:0 0 auto;width:100%;height:auto;aspect-ratio:1.4}
+    .nnum{font-size:40px}
+  }
+
+  /* ── 씨한자 ─────────────────────────────────────────────── */
+  .hanja{position:relative;margin-top:24px;border-radius:var(--r-4);overflow:hidden;background:var(--ink);color:var(--paper)}
+  .hanja-top{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+  .hanja-top .badge{
+    flex:0 0 auto;font-family:var(--sans);font-size:var(--fs-caption);line-height:var(--lh-label);font-weight:700;
+    color:#1b1512;background:#ffd447;border-radius:var(--r-pill);padding:4px 8px;
+  }
+  .hanja-in{display:flex;gap:16px;padding:20px 16px 16px;align-items:flex-start}
+  .hanja-glyph{flex:0 0 auto;text-align:center;padding:0}
+  .hanja .glyph{display:block;font-family:var(--serif);font-size:48px;line-height:1;font-weight:800}
+  .hanja .glyph-read{
+    display:block;margin-top:8px;
+    font-size:var(--fs-note);line-height:1.25;font-weight:600;
+    color:#ffd447;letter-spacing:.02em;white-space:nowrap;
+  }
+  .hanja .body-text{min-width:0;flex:1}
+  .hanja .k{margin:0;font-size:var(--fs-caption);letter-spacing:.08em;opacity:.8;white-space:nowrap}
+  .hanja h3{font-family:var(--sans);font-weight:700;font-size:var(--fs-note);line-height:var(--lh-label);margin:0 0 12px;opacity:.92;letter-spacing:-.01em}
+  .hanja ul{margin:0;padding:0;list-style:none}
+  .hanja li{margin-bottom:12px}
+  .hanja li:last-child{margin-bottom:0}
+  .hanja .w-top{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px}
+  .hanja .w-hanja{font-family:var(--serif);font-size:var(--fs-title);line-height:var(--lh-title);font-weight:800;color:#ffd447;letter-spacing:.03em}
+  .hanja .w-read{font-size:var(--fs-sub);line-height:1.4}
+  .hanja .w-read .m{font-size:var(--fs-caption);opacity:.78;letter-spacing:0;margin-right:0;font-weight:500}
+  .hanja .w-mean{font-size:var(--fs-note);line-height:var(--lh-label);opacity:.82}
+  .hanja .w-mean .sep{opacity:.5;margin-right:4px}
+  .hanja .w-parts{
+    display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;
+    margin-top:4px;font-size:var(--fs-caption);line-height:var(--lh-sub);opacity:.85;
+  }
+  .hanja .w-parts i{font-style:normal;font-family:var(--serif);font-size:var(--fs-note);font-weight:700;color:#ffd447;opacity:.95}
+  .hanja .w-parts .dot{opacity:.5}
+  .hanja .ex{
+    margin:0 16px 20px;padding:12px 16px;border-radius:var(--r-2);
+    background:rgba(255,212,71,.13);border-left:4px solid #ffd447;
+    font-size:var(--fs-sub);line-height:var(--lh-sub);
+    display:flex;align-items:baseline;gap:8px;
+  }
+  .hanja .ex .ex-tag{
+    flex:0 0 auto;display:inline-block;font-size:var(--fs-caption);line-height:var(--lh-label);font-weight:700;
+    color:#1b1512;background:#ffd447;border-radius:var(--r-pill);padding:4px 8px;
+  }
+  .hanja .ex .ex-txt{flex:1;min-width:0}
+  .hanja .ex b{font-family:var(--serif);font-size:var(--fs-body);color:#ffd447;font-weight:800}
+  .hanja .ex .gloss{font-size:var(--fs-caption);opacity:.8;margin-left:4px}
+  @media (prefers-color-scheme: dark){
+    .hanja{background:#2a2118;color:var(--ink)}
+    .hanja .ex{background:rgba(255,212,71,.10)}
+    .hanja .ex .ex-tag{color:#2a2118}
+  }
+
+  /* ── OX 퀴즈 ───────────────────────────────────────────── */
+  .quiz{margin-top:32px;padding:20px 16px 16px;background:var(--paper2);border-radius:var(--r-4)}
+  .quiz-head{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+  .quiz-head .cat{background:var(--accent)}
+  .quiz h2{
+    font-family:var(--sans);font-weight:900;font-size:var(--fs-h2);
+    line-height:var(--lh-title);letter-spacing:-.03em;margin:8px 0 4px;
+  }
+  .quiz .intro{font-size:var(--fs-sub);color:var(--ink2);margin:0 0 12px;line-height:var(--lh-sub)}
+  .ox{padding:0;margin-top:20px}
+  .ox:first-of-type{margin-top:8px}
+  .ox .q{font-size:var(--fs-body);line-height:var(--lh-body);margin:0 0 12px}
+  .ox .q .qi{
+    display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;
+    background:var(--ink);color:var(--paper);border-radius:50%;
+    font-size:var(--fs-caption);font-weight:700;margin-right:8px;vertical-align:2px;
+  }
+  .picks{display:flex;gap:8px}
+  .pick{
+    flex:1;font-family:var(--sans);font-size:var(--fs-title);font-weight:800;
+    padding:12px 0;border:2px solid var(--ink);border-radius:var(--r-3);
+    background:var(--paper);color:var(--ink);cursor:pointer;
+    -webkit-tap-highlight-color:transparent;transition:transform .08s ease;
+  }
+  .pick:active{transform:scale(.97)}
+  .pick.picked.right{background:var(--ok);border-color:var(--ok);color:#fff}
+  .pick.picked.wrong{background:var(--no);border-color:var(--no);color:#fff}
+  .ox-result{display:none;margin-top:12px}
+  .ox-result.show{display:block;animation:pop .22s ease-out}
+  @keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .verdict{display:inline-block;font-size:var(--fs-note);font-weight:700;padding:4px 12px;border-radius:var(--r-pill);margin-bottom:8px}
+  .ox-result.ok .verdict{background:rgba(60,150,100,.16);color:var(--ok)}
+  .ox-result.no .verdict{background:rgba(190,70,50,.14);color:var(--no)}
+  .explain{font-size:var(--fs-sub);line-height:var(--lh-sub);margin:0}
+  .ox-again{font-size:var(--fs-note);color:var(--ink2);background:none;border:0;text-decoration:underline;padding:12px 0 0;cursor:pointer}
+  .tally{margin:16px 0 0;font-size:var(--fs-note);color:var(--ink2)}
+
+  /* ── 완독 진화 도장판 (12칸 · 4×3) ──────────────────────── */
+  .finish{margin-top:32px;padding:0}
+  .board{background:var(--paper2);border:1px solid var(--rule);border-radius:var(--r-4);padding:16px}
+  .bh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
+  .bh-k{font-family:var(--serif);font-weight:800;font-size:var(--fs-note);line-height:var(--lh-label);letter-spacing:.06em;color:var(--accent)}
+  .bh-n{font-size:var(--fs-note);font-weight:800;line-height:var(--lh-label);letter-spacing:-.01em;color:var(--paper);background:var(--ink);border-radius:var(--r-pill);padding:4px 12px}
+
+  .hero{display:flex;align-items:center;gap:12px;margin:0 0 16px}
+  .hero-art{flex:0 0 88px;width:88px;height:88px;padding:8px;background:var(--paper);border:1px solid var(--rule);border-radius:var(--r-3)}
+  .hero-art svg{display:block;width:100%;height:100%}
+  .hero-art .a{display:none}
+  .hero-art .a.on{display:block;animation:heroIn .3s ease-out}
+  @keyframes heroIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+  .hero-art.up{animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+  .hero-art.off .a.on{filter:brightness(0) saturate(0);opacity:.24}
+  .hero-txt{flex:1;min-width:0}
+  .hero-kick{font-size:var(--fs-caption);font-weight:700;line-height:var(--lh-label);letter-spacing:.04em;color:var(--ink2);margin:0 0 4px}
+  .hero-name{font-size:var(--fs-body);font-weight:900;line-height:var(--lh-title);letter-spacing:-.02em;margin:0 0 4px}
+  .hero-name .up{display:none;font-size:var(--fs-caption);font-weight:800;line-height:var(--lh-label);color:var(--paper);background:var(--accent);border-radius:var(--r-pill);padding:4px 8px;margin-left:4px;vertical-align:3px}
+  .hero-name .up.on{display:inline-block;animation:pop .3s ease-out}
+  .hero-prog{font-size:var(--fs-note);font-weight:600;line-height:var(--lh-sub);color:var(--ink2);margin:0}
+  .hero-prog b{color:var(--ink);font-weight:800}
+
+  .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .ladder{display:flex;align-items:center;justify-content:space-between;padding:0 4px;margin:0 0 12px}
+  .ld{width:56px;display:flex;flex-direction:column;align-items:center}
+  .ld-art{width:36px;height:36px;margin:0 0 4px}
+  .ld-art svg{display:block;width:100%;height:100%}
+  .ld-n{font-size:var(--fs-caption);font-weight:700;line-height:var(--lh-label);letter-spacing:-.01em;color:var(--ink2)}
+  .ld.on .ld-n{color:var(--accent);font-weight:800}
+  .ld.done .ld-n{color:var(--ink)}
+  .ld-ar{flex:0 0 auto;color:var(--rule2);font-size:var(--fs-sub);line-height:1;align-self:center;margin-bottom:16px}
+  .cell{position:relative;aspect-ratio:1/1;border:1px solid var(--rule);border-radius:var(--r-3);background:var(--paper);display:flex;align-items:center;justify-content:center;min-width:0}
+  .cell .no{display:flex;flex-direction:column;align-items:center;justify-content:center;width:72%;height:72%;border:1px dashed var(--rule2);border-radius:50%;font-size:var(--fs-caption);font-weight:700;line-height:var(--lh-label);letter-spacing:-.02em;color:var(--ink2)}
+  .cell .no-day{font-weight:600;opacity:.7}
+  .cell .mark{display:none;width:74%;height:74%;padding:2px;border:2px solid var(--accent);border-radius:50%;transform:rotate(-6deg);box-shadow:inset 0 0 0 2px var(--paper)}
+  .cell .mark svg{display:block;width:100%;height:100%}
+  .cell.done{border-color:var(--rule2);background:var(--soft)}
+  .cell.done .no{display:none}
+  .cell.done .mark{display:block}
+  .cell.just .mark{animation:stampIn .38s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes stampIn{from{opacity:0;transform:rotate(-18deg) scale(1.75)}to{opacity:1;transform:rotate(-6deg) scale(1)}}
+  .cell .ms{position:absolute;top:4px;right:4px;width:16px;height:16px}
+  .cell .ms svg{display:block;width:100%;height:100%}
+
+  #stampBtn{display:block;width:100%;margin:16px 0 0;padding:12px 16px;border-radius:var(--r-pill);border:2px solid var(--ink);background:var(--ink);color:var(--paper);font-family:var(--sans);font-size:var(--fs-body);font-weight:800;line-height:var(--lh-label);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .08s ease}
+  #stampBtn:active:not(:disabled){transform:scale(.98)}
+  #stampBtn:disabled{background:var(--soft);border-color:var(--rule2);color:var(--ink2);cursor:default}
+  .fin-hint{font-size:var(--fs-note);font-weight:600;line-height:var(--lh-sub);color:var(--ink2);margin:12px 0 0;text-align:center}
+  .fin-hint b{color:var(--ink);font-weight:800}
+  @media (min-width:820px){
+    .board{max-width:380px;margin:0 auto}
+  }
+
+  /* 아직 잠긴 단계는 색을 지운 실루엣으로 */
+  .ghost{filter:brightness(0) saturate(0);opacity:.24}
+  @media (prefers-color-scheme:dark){
+    .ghost{filter:brightness(0) invert(.95) saturate(0);opacity:.3}
+    .hero-art.off .a.on{filter:brightness(0) invert(.95) saturate(0);opacity:.3}
+  }
+
+  /* ── 부모님 노트 ────────────────────────────────────────── */
+  details.parents{margin-top:32px;background:var(--paper2);border-radius:var(--r-4);padding:0 16px;overflow:hidden}
+  details.parents > summary{
+    list-style:none;cursor:pointer;padding:16px 0;
+    display:flex;align-items:flex-start;gap:8px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  details.parents > summary .sm{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+  details.parents > summary .ttl{font-size:var(--fs-sub);font-weight:700;line-height:var(--lh-label)}
+  details.parents > summary .pl{font-size:var(--fs-caption);font-weight:600;color:var(--ink2);line-height:var(--lh-label)}
+  details.parents > summary::-webkit-details-marker{display:none}
+  details.parents > summary::after{content:"＋";font-size:var(--fs-body);color:var(--accent);flex:0 0 auto;line-height:var(--lh-label)}
+  details.parents[open] > summary::after{content:"－"}
+  .note{padding:0 0 16px;font-size:var(--fs-sub);line-height:var(--lh-body)}
+  .note h3{font-size:var(--fs-caption);letter-spacing:.08em;color:var(--accent);margin:16px 0 8px;font-weight:800}
+  .note h3:first-child{margin-top:4px}
+  .note p{margin:0 0 8px}
+  .note ul{margin:0 0 8px;padding-left:20px}
+  .note li{margin-bottom:4px}
+  table.score{width:100%;border-collapse:collapse;font-size:var(--fs-note);margin:4px 0 8px}
+  table.score th,table.score td{padding:8px 4px;text-align:center}
+  table.score tbody tr:nth-child(even) td{background:rgba(125,100,65,.07)}
+  table.score th{font-size:var(--fs-caption);color:var(--ink2);font-weight:700}
+  table.score td.c{text-align:left;line-height:var(--lh-label)}
+  table.score td.tot{font-weight:800;color:var(--accent)}
+  .kpis{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+  .kpi{flex:1 1 30%;border:1px solid var(--rule);border-radius:var(--r-2);padding:8px;background:var(--paper)}
+  .kpi b{display:block;font-family:var(--sans);font-size:var(--fs-title);line-height:var(--lh-title);font-weight:800;color:var(--accent)}
+  .kpi span{font-size:var(--fs-caption);color:var(--ink2)}
+
+  footer{margin-top:40px;padding-top:4px}
+  .next{font-size:var(--fs-note);color:var(--ink2);line-height:var(--lh-body);margin:0}
+  .next b{color:var(--ink)}
+  .say-line{margin:16px 0 0;text-align:center}
+  .say-line a{display:inline-block;font-size:var(--fs-sub);font-weight:600;color:var(--accent);text-decoration:none;border-bottom:2px solid var(--accent);padding-bottom:4px}
+  .sign{text-align:center;font-size:var(--fs-caption);color:var(--ink2);margin-top:16px;letter-spacing:.06em}
+
+  @media (max-width:360px){
+    .greet-art{width:72px;flex:0 0 72px}
+    .greet{gap:4px}
+  }
+
+  /* 다크 모드: 삽화 윤곽이 배경에 묻히지 않도록 살짝 빛테를 준다 */
+  @media (prefers-color-scheme: dark){
+    .greet-art svg,.line-bubble .face svg,.sortgame .face svg,.norun .face svg,.nart svg,.hero-art svg,.ld-art svg{
+      filter:drop-shadow(0 0 1px rgba(244,234,214,.55)) drop-shadow(0 0 3px rgba(244,234,214,.22));
+    }
+  }
+</style>
+</head>
+<body class="lv2">
+<svg class="defs" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="nrface" viewBox="0 0 120 120">
+    <g stroke="#1b1512" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M107.1 58 C106.6 64.4 102.9 71.8 99.4 77.4 C96 83 91.3 88.2 86.4 91.7 C81.5 95.2 76.2 97.3 70 98.3 C63.9 99.4 55.9 99.1 49.4 97.9 C42.9 96.6 35.9 94.3 31.3 90.8 C26.6 87.3 23.8 82.5 21.4 77 C19 71.6 17.6 64.4 17.1 58 C16.6 51.6 16.1 44.2 18.3 38.6 C20.6 33 25 27.8 30.3 24.3 C35.6 20.8 43.5 18.7 50 17.7 C56.5 16.6 63.2 16.9 69.4 18.1 C75.7 19.4 81.9 21.7 87.4 25.2 C92.9 28.7 99.2 33.5 102.5 39 C105.8 44.4 107.6 51.6 107.1 58 Z" fill="#fffaf0"/>
+      <ellipse cx="59" cy="57" rx="32" ry="30.5" fill="#f8c62e"/>
+    </g>
+    <g fill="#1b1512">
+      <ellipse cx="50" cy="51" rx="4.9" ry="5.5"/>
+      <ellipse cx="70" cy="51" rx="4.9" ry="5.5"/>
+    </g>
+    <g fill="#e8969e" opacity=".9">
+      <ellipse cx="41" cy="60" rx="7.8" ry="4.6"/>
+      <ellipse cx="79" cy="60" rx="7.8" ry="4.6"/>
+    </g>
+    <path d="M46 60 Q56 69 60 63" fill="none" stroke="#1b1512" stroke-width="4.5" stroke-linecap="round"/>
+    <path d="M60 63 Q64 69 74 60" fill="none" stroke="#1b1512" stroke-width="4.5" stroke-linecap="round"/>
+  </symbol>
+</svg>
+<article class="paper">
+
+  <header class="mast">
+    <div class="mast-title">
+      <h1>노른자 한입신문<span class="stamp-no" aria-hidden="true"><svg viewBox="0 0 48 24" role="presentation">
+        <defs>
+          <filter id="stampInkF" x="-28%" y="-40%" width="156%" height="180%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.055 0.075" numOctaves="2" seed="4" result="wob"/>
+            <feDisplacementMap in="SourceGraphic" in2="wob" scale="2.6" xChannelSelector="R" yChannelSelector="G" result="d1"/>
+            <feTurbulence type="fractalNoise" baseFrequency="1.05 1.15" numOctaves="2" seed="23" result="fine"/>
+            <feDisplacementMap in="d1" in2="fine" scale="0.6" xChannelSelector="R" yChannelSelector="G" result="d2"/>
+            <feGaussianBlur in="d2" stdDeviation="0.14"/>
+          </filter>
+          <filter id="stampCutF" x="-25%" y="-35%" width="150%" height="170%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.09 0.12" numOctaves="2" seed="9" result="wob"/>
+            <feDisplacementMap in="SourceGraphic" in2="wob" scale="0.75" xChannelSelector="R" yChannelSelector="G" result="d1"/>
+            <feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="2" seed="41" result="fine"/>
+            <feDisplacementMap in="d1" in2="fine" scale="0.30" xChannelSelector="R" yChannelSelector="G" result="d2"/>
+            <feGaussianBlur in="d2" stdDeviation="0.10"/>
+          </filter>
+          <linearGradient id="stampInkG" x1="0" y1="0" x2=".85" y2="1">
+            <stop offset="0" class="s-ink" stop-opacity=".97"/>
+            <stop offset=".45" class="s-ink" stop-opacity=".93"/>
+            <stop offset="1" class="s-ink" stop-opacity=".96"/>
+          </linearGradient>
+          <mask id="stampCutMask" maskUnits="userSpaceOnUse" x="-4" y="-8" width="56" height="40">
+            <rect x="-4" y="-8" width="56" height="40" fill="#fff"/>
+            <text class="s-hole" x="24" y="16.62" text-anchor="middle">제1호</text>
+          </mask>
+        </defs>
+        <g class="s-ink-g" filter="url(#stampInkF)" mask="url(#stampCutMask)">
+          <rect x="1.4" y="1.4" width="45.2" height="21.2" rx="2" fill="url(#stampInkG)"/>
+            <path class="s-grain" stroke-width="0.9" d="M32.88 1.78h.01M25.30 1.06h.01M14.32 22.74h.01M5.69 1.27h.01"/>
+            <path class="s-grain" stroke-width="1.25" d="M1.76 3.11h.01M22.04 22.35h.01M46.19 1.06h.01M36.78 1.62h.01M10.82 1.43h.01"/>
+            <path class="s-grain" stroke-width="1.6" d="M43.47 22.45h.01M9.53 22.42h.01M46.08 15.37h.01M2.43 1.27h.01M24.88 22.19h.01M46.59 19.59h.01M46.53 22.52h.01M46.79 13.30h.01M7.06 1.71h.01"/>
+            <path class="s-grain" stroke-width="2" d="M46.05 19.45h.01M45.30 1.35h.01"/>
+            <path class="s-grain" stroke-width="0.45" d="M31.33 3.21h.01M43.88 1.84h.01M27.84 2.21h.01M44.61 8.94h.01M2.17 14.99h.01M16.51 2.44h.01M44.70 7.89h.01M2.84 15.70h.01M26.79 20.70h.01M6.79 3.67h.01M40.00 20.84h.01M13.97 20.70h.01M3.01 2.21h.01M18.36 22.18h.01M10.73 2.97h.01M45.63 5.30h.01M2.80 19.63h.01M3.59 16.03h.01M6.77 3.42h.01M15.29 2.52h.01M38.36 21.44h.01M4.38 20.73h.01M2.93 21.86h.01M1.65 21.30h.01M2.57 17.88h.01M3.41 12.87h.01M9.88 2.89h.01M3.59 15.68h.01M15.53 1.89h.01M21.31 21.18h.01M21.29 3.33h.01M2.44 4.98h.01M21.89 10.13h.01M34.12 19.80h.01M41.63 10.63h.01M36.24 11.12h.01M27.67 19.05h.01M7.88 9.74h.01M17.16 20.73h.01M15.97 7.68h.01M31.30 9.01h.01M12.22 7.44h.01M9.79 16.83h.01M36.29 7.55h.01M21.08 3.99h.01M36.89 12.80h.01M17.64 15.64h.01M5.17 13.92h.01M38.91 12.93h.01M7.67 15.93h.01M39.09 19.30h.01M27.96 17.07h.01M25.93 17.45h.01M25.83 18.76h.01M13.64 3.92h.01M8.88 20.92h.01M25.47 18.03h.01M8.62 11.11h.01M22.30 5.03h.01M17.80 9.90h.01M37.91 8.88h.01M31.02 6.07h.01M39.37 5.58h.01M34.23 13.74h.01M39.38 17.44h.01M41.08 14.60h.01M9.75 4.36h.01M38.96 9.11h.01M5.65 10.37h.01M4.73 8.16h.01M5.30 10.18h.01M9.46 3.19h.01M8.68 21.01h.01M32.82 19.59h.01M13.23 19.03h.01M42.21 9.32h.01M33.37 19.27h.01M13.81 2.76h.01M42.22 13.29h.01M32.22 14.85h.01M41.81 15.04h.01M17.30 5.55h.01M18.23 6.93h.01M30.96 20.63h.01M22.54 16.11h.01M21.14 13.27h.01M4.30 11.30h.01M37.11 20.56h.01M5.93 13.79h.01M31.78 17.26h.01M26.12 17.08h.01M12.82 15.57h.01M43.06 7.85h.01M14.50 11.10h.01M28.41 9.94h.01M43.66 4.93h.01M28.37 7.71h.01M42.88 15.71h.01M6.90 19.60h.01M22.50 13.07h.01M43.50 11.38h.01M35.73 20.22h.01M17.10 20.55h.01M18.52 19.25h.01M13.39 3.81h.01M23.43 8.28h.01M13.39 15.98h.01M18.91 19.01h.01M26.82 5.42h.01M26.51 4.15h.01"/>
+            <path class="s-grain" stroke-width="0.65" d="M19.16 2.01h.01M11.88 2.01h.01M2.65 10.15h.01M17.89 2.43h.01M44.32 2.04h.01M44.96 6.03h.01M3.39 21.78h.01M28.58 3.55h.01M42.54 2.56h.01M45.83 11.04h.01M32.72 3.18h.01M45.72 17.63h.01M7.04 1.89h.01M3.16 11.18h.01M6.98 21.95h.01M2.83 6.55h.01M3.37 2.10h.01M45.71 5.69h.01M17.02 2.21h.01M2.71 12.00h.01M14.98 20.76h.01M45.61 9.62h.01M2.22 10.11h.01M3.58 3.14h.01M2.42 22.24h.01M23.62 2.27h.01M42.11 20.90h.01M46.09 13.47h.01M20.29 21.46h.01M3.39 2.22h.01"/>
+            <path class="s-grain s-soft" stroke-width="0.45" d="M8.27 9.65h.01M14.93 4.82h.01M37.64 21.43h.01M25.71 19.29h.01M22.74 15.55h.01M24.96 18.17h.01M28.52 7.23h.01M4.93 19.96h.01M28.42 19.08h.01M19.37 13.63h.01M13.39 9.03h.01M30.94 13.97h.01M17.62 9.81h.01M18.01 19.78h.01M13.21 11.98h.01M11.11 9.27h.01M10.58 19.78h.01M40.38 15.21h.01M14.90 19.00h.01M11.55 8.53h.01M29.53 10.55h.01M32.77 7.33h.01M36.73 19.35h.01M4.17 8.19h.01M34.03 8.88h.01M13.57 20.48h.01M27.89 14.44h.01M26.73 6.52h.01M26.70 3.88h.01M15.72 19.99h.01M43.39 16.22h.01M32.66 2.51h.01M27.58 8.34h.01M32.82 11.49h.01M34.40 18.37h.01M38.13 16.62h.01M6.11 6.17h.01M27.03 21.41h.01M20.48 21.21h.01M13.41 6.05h.01M37.51 8.73h.01"/>
+            <path class="s-grain s-soft" stroke-width="0.65" d="M9.60 10.74h.01M32.46 18.25h.01M26.52 16.13h.01M14.37 5.74h.01M26.00 7.03h.01"/>
+            <path class="s-bleed" stroke-width="0.9" d="M46.75 6.98h.01M35.78 22.91h.01M46.77 15.48h.01"/>
+            <path class="s-bleed" stroke-width="1.25" d="M2.49 0.56h.01M2.77 0.70h.01M41.56 0.53h.01"/>
+            <path class="s-bleed" stroke-width="1.6" d="M1.78 23.07h.01"/>
+        </g>
+        <g filter="url(#stampCutF)">
+            <path class="s-flecks" stroke-width="0.45" d="M27.18 16.35h.01M29.73 16.84h.01M30.34 14.63h.01M11.44 8.71h.01M30.69 9.68h.01M15.03 10.73h.01M16.65 8.38h.01M27.99 10.29h.01M37.07 7.50h.01M12.89 14.09h.01M22.36 9.53h.01M31.02 11.65h.01"/>
+        </g>
+      </svg></span></h1>
+    </div>
+    <p class="mast-meta">2026년 12월 14일 월요일</p>
+    <div class="mast-rule"></div>
+  </header>
+
+  <div class="greet">
+    <div class="greet-art" aria-hidden="true">
+      <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="greetPanG" cx=".38" cy=".30" r=".85">
+            <stop offset="0" stop-color="#7a746a"/>
+            <stop offset="1" stop-color="#5c574e"/>
+          </radialGradient>
+        </defs>
+
+        <!-- 손잡이: 짧고 두툼한 대각선 스텁 (팬 아래로 깔림) -->
+        <g stroke-linecap="round">
+          <path d="M86 71 L108 88" stroke="#2d231a" stroke-width="10"/>
+          <path d="M86 71 L108 88" stroke="#565148" stroke-width="7"/>
+          <path d="M90 72.5 L102 82" stroke="#8f887c" stroke-width="1.6" opacity=".65"/>
+        </g>
+
+        <!-- 팬: 위에서 내려다본 동그란 프라이팬 -->
+        <circle cx="52" cy="52" r="42.5" fill="#4c4740" stroke="#2d231a" stroke-width="2.4"/>
+        <circle cx="52" cy="52" r="34.5" fill="url(#greetPanG)" opacity=".92"/>
+
+        <!-- 흰자: 몽글몽글, 팬 안쪽을 거의 채움 -->
+        <path d="M82.74 51.50 L82.97 53.12 L82.92 54.75 L82.57 56.34 L81.95 57.87 L81.08 59.29 L80.02 60.61 L78.83 61.80 L77.58 62.89 L76.32 63.89 L75.11 64.84 L73.98 65.77 L72.95 66.72 L72.02 67.71 L71.15 68.75 L70.33 69.83 L69.50 70.93 L68.62 72.03 L67.66 73.06 L66.60 73.99 L65.43 74.76 L64.15 75.35 L62.79 75.74 L61.38 75.93 L59.95 75.95 L58.52 75.84 L57.13 75.65 L55.79 75.43 L54.50 75.26 L53.24 75.18 L52.00 75.21 L50.75 75.38 L49.46 75.67 L48.11 76.06 L46.69 76.49 L45.19 76.93 L43.62 77.30 L42.00 77.56 L40.35 77.66 L38.71 77.58 L37.11 77.29 L35.57 76.80 L34.12 76.11 L32.77 75.25 L31.53 74.23 L30.41 73.09 L29.40 71.85 L28.51 70.52 L27.74 69.12 L27.11 67.67 L26.61 66.16 L26.26 64.61 L26.08 63.04 L26.05 61.46 L26.19 59.89 L26.47 58.34 L26.87 56.84 L27.34 55.41 L27.85 54.04 L28.33 52.74 L28.74 51.50 L29.05 50.30 L29.21 49.10 L29.24 47.89 L29.13 46.64 L28.92 45.32 L28.67 43.92 L28.42 42.45 L28.25 40.92 L28.20 39.38 L28.34 37.84 L28.69 36.36 L29.26 34.98 L30.05 33.73 L31.03 32.61 L32.15 31.65 L33.37 30.80 L34.64 30.06 L35.92 29.37 L37.19 28.70 L38.43 28.00 L39.64 27.24 L40.83 26.41 L42.03 25.52 L43.26 24.60 L44.55 23.68 L45.91 22.83 L47.34 22.10 L48.85 21.56 L50.41 21.25 L52.00 21.21 L53.57 21.46 L55.10 21.97 L56.56 22.72 L57.91 23.67 L59.16 24.77 L60.30 25.94 L61.35 27.15 L62.32 28.33 L63.23 29.46 L64.11 30.52 L64.98 31.51 L65.86 32.42 L66.75 33.28 L67.66 34.10 L68.59 34.91 L69.53 35.72 L70.48 36.54 L71.43 37.38 L72.40 38.26 L73.38 39.16 L74.38 40.10 L75.41 41.08 L76.47 42.11 L77.55 43.20 L78.63 44.36 L79.69 45.61 L80.68 46.96 L81.55 48.39 L82.25 49.91 Z" fill="#fffdf6" stroke="#2d231a" stroke-width="2.2" stroke-linejoin="round"/>
+
+        <!-- 노른자: 하나, 큼직하게 -->
+        <circle cx="54" cy="48" r="15.5" fill="#f6bd3a" stroke="#2d231a" stroke-width="1.8"/>
+        <path d="M44.5 42.5 C46.5 38.4 50.3 36.6 54.4 37.3" fill="none" stroke="#ffe08a" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="48.8" cy="46.8" r="2.2" fill="#2d231a"/>
+        <circle cx="59.5" cy="46.8" r="2.2" fill="#2d231a"/>
+        <ellipse cx="42" cy="52.8" rx="3.3" ry="2.1" fill="#ef9a8b" opacity=".95"/>
+        <ellipse cx="66" cy="52.8" rx="3.3" ry="2.1" fill="#ef9a8b" opacity=".95"/>
+        <path d="M50.6 52.4 Q52.9 56.2 55.2 52.4 Q57.5 56.2 59.8 52.4" fill="none" stroke="#2d231a" stroke-width="1.6" stroke-linecap="round"/>
+
+        <!-- 반짝이 -->
+        <path d="M104 20 C105.2 24.4 106.2 25.4 110.6 26.6 C106.2 27.8 105.2 28.8 104 33.2 C102.8 28.8 101.8 27.8 97.4 26.6 C101.8 25.4 102.8 24.4 104 20 Z" fill="#f6bd3a" stroke="#2d231a" stroke-width="1.3" stroke-linejoin="round"/>
+        <path d="M12 93 C12.9 96 13.6 96.7 16.4 97.6 C13.6 98.5 12.9 99.2 12 102.2 C11.1 99.2 10.4 98.5 7.6 97.6 C10.4 96.7 11.1 96 12 93 Z" fill="#f6bd3a" stroke="#2d231a" stroke-width="1.3" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <p class="greet-line">지글지글 ~ <b>노른이 기자</b>가 왔다! 아침 먹으면서 3분이면 다 읽어. 오늘은 <span class="nowrap">바다 · 간식 · 우주</span>!</p>
+  </div>
+
+  <!-- 읽기 수준 -->
+  <div class="lvlseg" role="group" aria-label="읽기 수준">
+    <button class="lvl" data-level="1" aria-pressed="false"><span class="lvl-ico" aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M27 16 Q23 8 27 5 M33 16 Q37 8 33 5" fill="none" stroke="#1b1512" stroke-width="4" stroke-linecap="round"/><circle cx="30" cy="35" r="20" fill="#f8c62e" stroke="#1b1512" stroke-width="4"/><circle cx="23" cy="31" r="3.4" fill="#1b1512"/><circle cx="37" cy="31" r="3.4" fill="#1b1512"/><ellipse cx="16" cy="40" rx="4.2" ry="2.8" fill="#e8969e" opacity=".95"/><ellipse cx="44" cy="40" rx="4.2" ry="2.8" fill="#e8969e" opacity=".95"/><path d="M25 38 L35 38 L30 45 Z" fill="#e8a91c" stroke="#1b1512" stroke-width="3" stroke-linejoin="round"/></svg></span>기본 한입</button>
+    <button class="lvl" data-level="2" aria-pressed="true"><span class="lvl-ico" aria-hidden="true"><svg viewBox="0 0 60 60"><path d="M20 20 C18 10 24 6 27 12 C29 4 38 6 38 14 C42 10 46 14 42 20 Z" fill="#d9564a" stroke="#1b1512" stroke-width="3.6" stroke-linejoin="round"/><circle cx="30" cy="36" r="19" fill="#fffaf0" stroke="#1b1512" stroke-width="4"/><ellipse cx="32" cy="47" rx="3.4" ry="4.4" fill="#d9564a" stroke="#1b1512" stroke-width="3"/><path d="M26 36 L38 36 L32 43 Z" fill="#e8a91c" stroke="#1b1512" stroke-width="3" stroke-linejoin="round"/><circle cx="22" cy="32" r="3.2" fill="#1b1512"/><circle cx="36" cy="32" r="3.2" fill="#1b1512"/></svg></span>깊이 한입</button>
+  </div>
+
+  <!-- 1. 오늘의 10초 질문 -->
+  <section class="anniv">
+    <div class="anniv-head">
+      <span class="tag">🤔 오늘의 10초 질문</span>
+      <button class="qbtn" id="qReveal" aria-expanded="false">정답 보기</button>
+    </div>
+    <h2>친구 달력에 장난으로 적은 말이 전 세계 기념일이 될 수 있을까요?</h2>
+    <div class="answer" id="qAnswer">
+      <p><b>네!</b> 2000년 미국 미시간주립대 미술학도 케이시 소로가 친구 달력에 ‘Monkey Day’라고 장난으로 적은 게 시작이에요. 지금은 12월 14일마다 원숭이와 유인원을 아끼자는 날로 전 세계에서 기념해요.</p>
+    </div>
+  </section>
+  <!-- 2. 메인 기사 -->
+  <section class="story main">
+    <div class="kicker"><span class="knum">01</span><span class="klab">메인 · 동물 · 환경</span></div>
+    <h2 class="headline">사진 한 장에 <span class="big">돌고래 166마리</span></h2>
+    <p class="deck">물 위에서 사진을 찍어 세던 방법으로는 새끼를 알아볼 수 없었어요. 그래서 이번에는 하늘로 올라가 봤어요.</p>
+
+    <figure class="art">
+      <img src="photo-dolphin.jpg" alt="바다 위로 뛰어오르는 남방큰돌고래" width="900" height="600" loading="lazy">
+    </figure>
+    <p class="cap">물 위로 뛰어오르는 남방큰돌고래. 같은 종의 사진이에요.</p>
+
+    <!-- 1단계 -->
+    <div class="v1">
+      <p class="body">예전에는 물 위에서 사진으로 하나씩 세어 120마리쯤으로 알았어요. 그런데 새끼는 알아보기 어려웠어요.</p>
+      <p class="body">이번에는 드론을 띄워, 하늘에서 넓은 바다를 통째로 찍었어요.</p>
+      <p class="body lead">그랬더니 숨어 있던 새끼까지 166마리가 한 사진에 모였어요!</p>
+    </div>
+
+    <!-- 2단계 -->
+    <div class="v2">
+      <p class="body lead">제주 바다의 남방큰돌고래는 그동안 120마리쯤으로 알려져 있었어요.</p>
+      <p class="body">연구진은 물 위에서 <button class="w" data-tip="tip1" aria-expanded="false">등지느러미</button> 모양과 몸의 상처를 사진으로 비교하는 ‘사진 <button class="w" data-tip="tip2" aria-expanded="false">식별</button>법’으로 한 마리씩 알아봤어요. 그런데 새끼는 구별하기 어려웠어요.</p>
+      <div class="word-tip" id="tip1"><b>등지느러미</b> 등 위에 솟은 지느러미예요. 돌고래마다 모양이 조금씩 달라서, 사람의 지문처럼 서로 구별하는 데 써요.</div>
+      <div class="word-tip" id="tip2"><b>식별</b> 여럿 중에서 맞는 것을 알아보아 가려내는 일이에요. 사진 식별법은 사진을 하나하나 비교해 ‘이 돌고래’를 알아보는 방법이에요.</div>
+      <p class="body lead">이번에는 눈을 하늘로 돌렸어요.</p>
+      <p class="body">제주대학교 고래 · 해양생물보전연구센터와 다큐제주가 제주시 구좌읍 평대리 앞바다에 드론을 띄웠어요.</p>
+      <p class="body lead">드론이 찍은 사진 한 장에, 숨어 있던 새끼까지 166마리가 한꺼번에 담겼어요.</p>
+      <p class="body">하루아침에 46마리가 늘어난 셈이지요.</p>
+      <p class="body">연구진은 아직 찍히지 않은 돌고래가 10마리쯤 더 있을 것으로 보며, 앞으로도 드론과 사진 식별법을 함께 써서 제주 돌고래를 지킬 계획이에요.</p>
+    </div>
+
+    <div class="norun">
+      <span class="face" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#nrface"/></svg></span>
+      <p><b>노른이 한마디</b>드론이 위에서 보고 있으니, 돌고래 숨바꼭질은 이제 끝난 모양이에요. 다음에 세면 176마리일까요?</p>
+    </div>
+
+    <div class="wonder">
+      <span class="t">아직 궁금해요</span>
+      드론으로 다시 세면 숫자가 또 바뀔까요? 찍히지 않은 10마리는 어디에서 헤엄치고 있을까요?
+    </div>
+    <div class="structure"><b>① 예전엔?</b> → <b>② 바뀐 점은?</b> → <b>③ 결과는?</b> → <b>궁금증</b></div>
+
+    <!-- 이야기 구조 맞추기 -->
+    <div class="sortgame" id="sortgame">
+      <div class="sg-head">
+        <span class="face" aria-hidden="true">
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <g stroke="#1b1512" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M107.1 58 C106.6 64.4 102.9 71.8 99.4 77.4 C96 83 91.3 88.2 86.4 91.7 C81.5 95.2 76.2 97.3 70 98.3 C63.9 99.4 55.9 99.1 49.4 97.9 C42.9 96.6 35.9 94.3 31.3 90.8 C26.6 87.3 23.8 82.5 21.4 77 C19 71.6 17.6 64.4 17.1 58 C16.6 51.6 16.1 44.2 18.3 38.6 C20.6 33 25 27.8 30.3 24.3 C35.6 20.8 43.5 18.7 50 17.7 C56.5 16.6 63.2 16.9 69.4 18.1 C75.7 19.4 81.9 21.7 87.4 25.2 C92.9 28.7 99.2 33.5 102.5 39 C105.8 44.4 107.6 51.6 107.1 58 Z" fill="#fffaf0"/>
+          <ellipse cx="59" cy="57" rx="32" ry="30.5" fill="#f8c62e"/>
+        </g>
+        <g fill="#1b1512">
+          <ellipse cx="50" cy="51" rx="4.9" ry="5.5"/>
+          <ellipse cx="70" cy="51" rx="4.9" ry="5.5"/>
+        </g>
+        <g fill="#e8969e" opacity=".9">
+          <ellipse cx="41" cy="60" rx="7.8" ry="4.6"/>
+          <ellipse cx="79" cy="60" rx="7.8" ry="4.6"/>
+        </g>
+        <path d="M46 60 Q56 69 60 63" fill="none" stroke="#1b1512" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M60 63 Q64 69 74 60" fill="none" stroke="#1b1512" stroke-width="4.5" stroke-linecap="round"/>
+      </svg>
+        </span>
+        <h3>이야기 구조 맞추기</h3>
+      </div>
+      <p class="guide">방금 읽은 기사를 떠올리며, ① 예전엔? → ② 바뀐 점은? → ③ 결과는? 순서가 되게 문장을 톡톡 눌러 봐.</p>
+      <div class="sg-slots"><span>① 예전엔?</span><span>② 바뀐 점은?</span><span>③ 결과는?</span></div>
+
+      <div class="sg-set v1">
+        <button class="sg-card" data-set="a" data-order="2">이번에는 드론을 띄워 하늘에서 바다를 내려다봤어요.</button>
+        <button class="sg-card" data-set="a" data-order="3">새끼까지 <span class="nowrap">166마리</span>가 한 사진에 모였어요.</button>
+        <button class="sg-card" data-set="a" data-order="1">물 위 사진으로는 새끼를 알아보지 못해 <span class="nowrap">120마리</span>쯤으로 알았어요.</button>
+      </div>
+      <div class="sg-set v2">
+        <button class="sg-card" data-set="b" data-order="2">이번에는 눈을 하늘로 돌려, 드론으로 바다를 내려다봤어요.</button>
+        <button class="sg-card" data-set="b" data-order="3">사진 한 장에 <span class="nowrap">166마리</span>가 담겨, 하루아침에 <span class="nowrap">46마리</span>가 늘었어요.</button>
+        <button class="sg-card" data-set="b" data-order="1">사진 식별법으로 한 마리씩 알아봤지만, 새끼는 구별하지 못했어요.</button>
+      </div>
+
+      <p class="sg-msg" id="sgMsg"></p>
+      <button class="sg-reset" id="sgReset" hidden>처음부터 다시</button>
+    </div>
+  </section>
+
+  <div class="line-bubble">
+    <span class="face" aria-hidden="true">
+      <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <g stroke="#1b1512" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M107.1 58 C106.6 64.4 102.9 71.8 99.4 77.4 C96 83 91.3 88.2 86.4 91.7 C81.5 95.2 76.2 97.3 70 98.3 C63.9 99.4 55.9 99.1 49.4 97.9 C42.9 96.6 35.9 94.3 31.3 90.8 C26.6 87.3 23.8 82.5 21.4 77 C19 71.6 17.6 64.4 17.1 58 C16.6 51.6 16.1 44.2 18.3 38.6 C20.6 33 25 27.8 30.3 24.3 C35.6 20.8 43.5 18.7 50 17.7 C56.5 16.6 63.2 16.9 69.4 18.1 C75.7 19.4 81.9 21.7 87.4 25.2 C92.9 28.7 99.2 33.5 102.5 39 C105.8 44.4 107.6 51.6 107.1 58 Z" fill="#fffaf0"/>
+          <ellipse cx="59" cy="57" rx="32" ry="30.5" fill="#f8c62e"/>
+        </g>
+        <g fill="#1b1512">
+          <ellipse cx="50" cy="51" rx="4.9" ry="5.5"/>
+          <ellipse cx="70" cy="51" rx="4.9" ry="5.5"/>
+        </g>
+        <g fill="#e8969e" opacity=".9">
+          <ellipse cx="41" cy="60" rx="7.8" ry="4.6"/>
+          <ellipse cx="79" cy="60" rx="7.8" ry="4.6"/>
+        </g>
+        <path d="M46 60 Q56 69 60 63" fill="none" stroke="#1b1512" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M60 63 Q64 69 74 60" fill="none" stroke="#1b1512" stroke-width="4.5" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <span class="txt">이번엔 맛있는 간식 이야기야!</span>
+  </div>
+
+  <!-- 3. 흥미 기사 (트렌드) -->
+  <section class="story interest">
+    <div class="kicker"><span class="knum">02</span><span class="klab">트렌드 · 경제</span></div>
+    <h2 class="headline">문 열기 전부터 줄 서는 <span class="big">딸기 찹쌀떡</span></h2>
+    <p class="deck">하나에 4,000~7,500원이에요. 그런데 사람들은 문이 열리기 전부터 줄을 서고, 다 먹은 포장 종이는 5만 원에 팔렸어요.</p>
+
+    <figure class="art">
+      <img src="photo-mochi.jpg" alt="단면에 딸기가 보이는 분홍 찹쌀떡 두 개" width="900" height="600" loading="lazy">
+    </figure>
+    <p class="cap">딸기를 넣은 찹쌀떡을 잘라 본 단면.</p>
+
+    <div class="v1">
+      <p class="body lead">아침 문 열기 전부터 줄을 서는 찹쌀떡이 있어요. 하나에 4,000~7,500원이에요.</p>
+      <p class="body">편의점에서 판 떡은 나흘 만에 26만 개가 팔렸어요.</p>
+      <p class="body">다 먹은 포장 종이를 5만 원에 내놓은 사람도 있었어요.</p>
+      <p class="body lead">정해진 수량이 다 팔리기 전에 사려고, 다들 아침부터 달려가는 거예요.</p>
+    </div>
+
+    <div class="v2">
+      <p class="body lead">팥 대신 딸기와 요거트 크림을 채운 ‘한정선’ 과일 찹쌀떡이에요. 요즘 이 떡 앞에 긴 줄이 서요.</p>
+      <p class="body">하나에 4,000~7,500원인데도, 문을 열기 전부터 기다렸다가 달려가 사는 ‘<button class="w" data-tip="tip7" aria-expanded="false">떡픈런</button>’이 벌어져요.</p>
+      <div class="word-tip" id="tip7"><b>떡픈런</b> 가게 문이 열리기 전부터 기다렸다가, 문이 열리자마자 달려가 사는 일이에요. ‘떡’과 ‘오픈런(open+run)’을 붙여 만든 말이에요.</div>
+      <p class="body">편의점 GS25와 함께 낸 떡(3,900원)도 나흘 만에 26만 개, 한 달 만에 70만 개가 팔렸어요.</p>
+      <p class="body">중고거래 앱에는 다 먹은 포장 종이를 5만 원에 올린 글이 있었어요. 올린 사람은 ‘오픈런 노동비’라고 했대요.</p>
+      <p class="body">왜 그럴까요? 단면이 예뻐서 사진을 찍어 올리기 좋고, 수량이 한정돼 있으면 더 특별해 보이는 <button class="w" data-tip="tip8" aria-expanded="false">희소성</button> 때문이에요.</p>
+      <div class="word-tip" id="tip8"><b>희소성</b> 세상에 드물게 있는 성질이에요. 수량이 적어 구하기 어려우면 사람들은 그것을 더 값지고 특별하게 느껴요.</div>
+    </div>
+
+    <div class="norun">
+      <span class="face" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#nrface"/></svg></span>
+      <p><b>노른이 한마디</b>떡 하나에 아침 줄 서기, 다 먹은 종이에 5만 원. 노른이는 그 돈이면 계란 한 판 사서 다 같이 먹을래요.</p>
+    </div>
+
+    <div class="wonder">
+      <span class="t">아직 궁금해요</span>
+      다음에는 어떤 간식이 줄을 서게 될까요? 비싸고 구하기 어려운 간식일수록 더 맛있게 느껴질까요?
+    </div>
+    <div class="structure"><b>사건</b> → <b>수사</b> → <b>반전</b> → <b>궁금증</b></div>
+  </section>
+
+  <div class="line-bubble">
+    <span class="face" aria-hidden="true">
+      <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <g stroke="#1b1512" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M107.1 58 C106.6 64.4 102.9 71.8 99.4 77.4 C96 83 91.3 88.2 86.4 91.7 C81.5 95.2 76.2 97.3 70 98.3 C63.9 99.4 55.9 99.1 49.4 97.9 C42.9 96.6 35.9 94.3 31.3 90.8 C26.6 87.3 23.8 82.5 21.4 77 C19 71.6 17.6 64.4 17.1 58 C16.6 51.6 16.1 44.2 18.3 38.6 C20.6 33 25 27.8 30.3 24.3 C35.6 20.8 43.5 18.7 50 17.7 C56.5 16.6 63.2 16.9 69.4 18.1 C75.7 19.4 81.9 21.7 87.4 25.2 C92.9 28.7 99.2 33.5 102.5 39 C105.8 44.4 107.6 51.6 107.1 58 Z" fill="#fffaf0"/>
+          <ellipse cx="59" cy="57" rx="32" ry="30.5" fill="#f8c62e"/>
+        </g>
+        <g fill="#1b1512">
+          <ellipse cx="50" cy="51" rx="4.9" ry="5.5"/>
+          <ellipse cx="70" cy="51" rx="4.9" ry="5.5"/>
+        </g>
+        <g fill="#e8969e" opacity=".9">
+          <ellipse cx="41" cy="60" rx="7.8" ry="4.6"/>
+          <ellipse cx="79" cy="60" rx="7.8" ry="4.6"/>
+        </g>
+        <path d="M46 60 Q56 69 60 63" fill="none" stroke="#1b1512" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M60 63 Q64 69 74 60" fill="none" stroke="#1b1512" stroke-width="4.5" stroke-linecap="round"/>
+      </svg>
+    </span>
+    <span class="txt">짧은 소식 하나 더!</span>
+  </div>
+
+  <!-- 4. 짧은 소식 -->
+  <section class="story short">
+    <div class="kicker"><span class="knum">03</span><span class="klab">짧은 소식 · 과학 · 우주</span></div>
+    <h2 class="headline">AI에게 ‘별 찾아줘’ 했더니 <span class="big">5시간</span></h2>
+
+    <figure class="art">
+      <img src="photo-tess.jpg" alt="별이 가득한 남쪽 하늘 사진" width="900" height="600" loading="lazy">
+    </figure>
+    <p class="cap">TESS 망원경이 30분 동안 찍은 남쪽 하늘. 시커먼 점 하나하나가 별이에요.</p>
+
+    <div class="v1">
+      <p class="body lead">AI에게 ‘새 별을 찾아줘’라고 했더니, 5시간도 안 돼서 NASA 사진 속 천체를 찾아냈어요.</p>
+      <p class="body">아직은 ‘왜소행성 후보’예요.</p>
+      <p class="body">정말 둥근지 더 확인해야 이름을 받을 수 있거든요.</p>
+    </div>
+
+    <div class="v2">
+      <p class="body lead">AI에게 ‘새 별을 찾아줘’라고 부탁하면 정말 찾아낼 수 있을까요?</p>
+      <p class="body">캐나다 토론토대 연구원 놀런 코블리슈크가 지난달 9일 AI ‘클로드’에게 부탁했더니, 5시간도 안 돼서 NASA 테스 망원경이 2019년에 찍은 영상 속에서 밝게 움직이는 천체를 찾아냈어요.</p>
+      <p class="body">일주일 뒤, MIT 연구진이 8년 치 영상에서 찾은 11개 목록에 같은 천체가 ‘TESS TNO-2’로 올라 있어서 함께 연구했어요. 두 팀 자료를 합치니 <button class="w" data-tip="tip6" aria-expanded="false">궤도</button> 정밀도가 4배 높아졌지요.</p>
+      <div class="word-tip" id="tip6"><b>궤도</b> 천체가 다른 천체 둘레를 도는 길이에요. 궤도를 정확히 알수록 그 천체가 어디로 갈지 더 잘 알 수 있어요.</div>
+      <p class="body">그래도 아직 공식 인정을 받은 <button class="w" data-tip="tip5" aria-expanded="false">왜소행성</button>은 아니에요. 정말 둥근지 더 확인해야 하거든요.</p>
+      <div class="word-tip" id="tip5"><b>왜소행성</b> 행성처럼 동그랗게 생겼지만 행성보다 작고, 자기 길을 지나가는 다른 천체를 다 밀어내지 못하는 천체예요. 명왕성이 대표적이에요.</div>
+    </div>
+
+    <div class="norun">
+      <span class="face" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#nrface"/></svg></span>
+      <p><b>노른이 한마디</b>5시간이면 학교 다녀올 시간도 안 되는데, 그 사이에 새 별을 찾아냈대요! 오늘 밤 하늘에도 아직 이름 없는 별이 숨어 있을까요?</p>
+    </div>
+
+  </section>
+
+  <!-- 숫자로 다시 보는 오늘의 한입 -->
+  <section class="nums" aria-labelledby="numsTitle">
+    <div class="nums-head">
+      <div>
+        <h2 id="numsTitle">숫자로 다시 보는 <span class="hl">오늘의 한입</span></h2>
+        <p class="nums-sub">오늘 기사 속 숫자 세 개만 기억해도, 어른들한테 아는 척할 수 있어요!</p>
+      </div>
+    </div>
+    <div class="nums-list">
+      <div class="nrow r1">
+        <div class="nart" aria-hidden="true">
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="튜브 타고 물결 위에 둥둥 떠 있는 노른이">
+  <!-- 바닷물 -->
+  <path d="M0 88 C14 82 26 94 40 88 C54 82 66 94 80 88 C94 82 106 94 120 88 L120 120 L0 120 Z" fill="#9ed4e4" opacity=".85"/>
+  <path d="M0 88 C14 82 26 94 40 88 C54 82 66 94 80 88 C94 82 106 94 120 88" fill="none" stroke="#2d231a" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- 돌고래 머리 (오른쪽 물 위로 불쑥) -->
+  <path d="M86 92 C86 82 91 75 99 74 C106 73 111 76 114 81 L119 83 C120 85 118 86.4 116 86.2 C113 88.4 107 90 100 90 Z" fill="#5fa8c2" stroke="#2d231a" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M98 74 C97 69.5 99 66.5 102 65.5 C102.2 69 103.4 72 105 74.4 Z" fill="#5fa8c2" stroke="#2d231a" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M104 85.4 C108 85.4 111 84.6 113.4 83.4" fill="none" stroke="#2d231a" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="101" cy="79" r="2" fill="#2d231a"/>
+  <!-- 노른이 -->
+  <path d="M81.33 60 L81.54 61.81 L81.36 63.6 L80.78 65.33 L79.85 66.93 L78.65 68.37 L77.3 69.65 L75.89 70.8 L74.54 71.86 L73.3 72.9 L72.2 73.96 L71.21 75.1 L70.29 76.29 L69.36 77.52 L68.36 78.71 L67.23 79.79 L65.94 80.68 L64.51 81.3 L62.97 81.65 L61.38 81.74 L59.8 81.63 L58.26 81.42 L56.79 81.19 L55.38 81.06 L54 81.08 L52.61 81.28 L51.15 81.65 L49.6 82.12 L47.94 82.6 L46.19 83 L44.38 83.23 L42.55 83.22 L40.76 82.92 L39.07 82.35 L37.5 81.51 L36.07 80.44 L34.81 79.19 L33.7 77.8 L32.77 76.29 L32 74.7 L31.43 73.03 L31.07 71.31 L30.93 69.56 L31.02 67.8 L31.31 66.08 L31.76 64.42 L32.3 62.86 L32.86 61.39 L33.33 60 L33.65 58.67 L33.77 57.34 L33.7 55.96 L33.49 54.5 L33.2 52.94 L32.95 51.28 L32.84 49.57 L32.97 47.86 L33.39 46.23 L34.12 44.74 L35.13 43.45 L36.35 42.35 L37.72 41.43 L39.14 40.63 L40.56 39.88 L41.94 39.11 L43.28 38.26 L44.6 37.31 L45.95 36.29 L47.37 35.27 L48.9 34.34 L50.52 33.6 L52.24 33.16 L54 33.08 L55.74 33.39 L57.42 34.06 L58.96 35.04 L60.37 36.24 L61.62 37.55 L62.75 38.88 L63.78 40.17 L64.76 41.36 L65.73 42.44 L66.72 43.43 L67.72 44.35 L68.75 45.25 L69.79 46.15 L70.85 47.07 L71.91 48.03 L73 49.03 L74.12 50.08 L75.28 51.19 L76.47 52.37 L77.67 53.66 L78.84 55.06 L79.89 56.59 L80.75 58.25 Z" fill="#fffdf6" stroke="#2d231a" stroke-width="2.4" stroke-linejoin="round"/><circle cx="54" cy="57.12" r="13.92" fill="#f6bd3a" stroke="#2d231a" stroke-width="2.2"/><path d="M45.37 52.39 C47.04 45.98 52.61 44.31 56.78 45.15" fill="none" stroke="#ffe08a" stroke-width="2.98" stroke-linecap="round"/><circle cx="48.28" cy="58.6" r="2.4" fill="#2d231a"/><circle cx="59.72" cy="58.6" r="2.4" fill="#2d231a"/><ellipse cx="42.37" cy="62.84" rx="3.69" ry="2.4" fill="#ef9a8b" opacity=".92"/><ellipse cx="65.63" cy="62.84" rx="3.69" ry="2.4" fill="#ef9a8b" opacity=".92"/><path d="M49.94 61.74 Q51.97 65.61 54 61.74 Q56.03 65.61 58.06 61.74" fill="none" stroke="#2d231a" stroke-width="1.66" stroke-linecap="round"/>
+  <!-- 튜브 (몸 앞을 감싼다) -->
+  <path d="M21 80 A33 12 0 1 0 87 80 A33 12 0 1 0 21 80 Z M36 80 A18 6 0 1 1 72 80 A18 6 0 1 1 36 80 Z" fill="#ef7b63" fill-rule="evenodd" stroke="#2d231a" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M28 81 C32 75 40 73 47 73.5" fill="none" stroke="#fffdf6" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+  <!-- 물방울 · 반짝이 -->
+  <circle cx="26" cy="72" r="2.4" fill="#fffdf6" stroke="#2d231a" stroke-width="1.6"/>
+  <circle cx="20" cy="60" r="1.6" fill="#fffdf6" stroke="#2d231a" stroke-width="1.4"/>
+  <path d="M104 34.8 C105.04 37.14 106.34 38.96 109.2 40 C106.34 41.04 105.04 42.86 104 45.2 C102.96 42.86 101.66 41.04 98.8 40 C101.66 38.96 102.96 37.14 104 34.8 Z" fill="#f6bd3a" stroke="#2d231a" stroke-width="1.3" stroke-linejoin="round"/>
+</svg>
+        </div>
+        <div class="ntext">
+          <span class="ntag">01 바다 기사</span>
+          <p class="nnum">166<span class="u">마리</span></p>
+          <p class="nlab">드론 사진 한 장에 다 담긴 제주 남방큰돌고래</p>
+        </div>
+      </div>
+      <div class="nrow r2">
+        <div class="nart" aria-hidden="true">
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="딸기 찹쌀떡을 반짝이는 눈으로 보는 노른이">
+  <!-- 찹쌀떡 -->
+  <ellipse cx="94" cy="85" rx="25" ry="20" fill="#fffdf6" stroke="#2d231a" stroke-width="2.4"/>
+  <ellipse cx="94" cy="94" rx="18" ry="7" fill="#f3e7d8" opacity=".55"/>
+  <path d="M73 80 C75 75 79 72.6 83 72" fill="none" stroke="#fffdf6" stroke-width="2.6" stroke-linecap="round"/>
+  <ellipse cx="94" cy="70" rx="13" ry="5.5" fill="#fdf0cf" stroke="#2d231a" stroke-width="1.7"/>
+  <!-- 딸기 -->
+  <path d="M94 52 C100 56.5 104.5 64 104.5 69 C104.5 74 100 76.5 94 76.5 C88 76.5 83.5 74 83.5 69 C83.5 64 88 56.5 94 52 Z"
+        fill="#d9564a" stroke="#2d231a" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M94 53 C95.6 46.5 100 44 103 44.6 C101 47.6 98 50.4 95.8 52.4 Z" fill="#5f9a5a" stroke="#2d231a" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M94 53 C92.4 46.5 88 44 85 44.6 C87 47.6 90 50.4 92.2 52.4 Z" fill="#5f9a5a" stroke="#2d231a" stroke-width="1.6" stroke-linejoin="round"/>
+  <g fill="#ffe08a">
+    <ellipse cx="90.4" cy="63" rx="1.2" ry="1.7"/>
+    <ellipse cx="97.4" cy="66" rx="1.2" ry="1.7"/>
+    <ellipse cx="91" cy="70.5" rx="1.2" ry="1.7"/>
+  </g>
+  <!-- 노른이 -->
+  <path d="M67.19 70 L67.39 71.73 L67.22 73.45 L66.67 75.11 L65.77 76.64 L64.63 78.02 L63.33 79.25 L61.98 80.35 L60.68 81.37 L59.5 82.36 L58.44 83.38 L57.5 84.47 L56.61 85.61 L55.72 86.79 L54.76 87.93 L53.67 88.97 L52.44 89.81 L51.07 90.42 L49.6 90.75 L48.07 90.84 L46.56 90.73 L45.08 90.52 L43.67 90.31 L42.32 90.18 L41 90.2 L39.66 90.4 L38.27 90.75 L36.78 91.2 L35.2 91.66 L33.52 92.04 L31.78 92.26 L30.03 92.25 L28.32 91.97 L26.69 91.42 L25.18 90.61 L23.82 89.59 L22.61 88.39 L21.55 87.06 L20.65 85.61 L19.92 84.09 L19.37 82.49 L19.02 80.84 L18.89 79.16 L18.97 77.48 L19.25 75.83 L19.69 74.24 L20.21 72.74 L20.74 71.33 L21.19 70 L21.49 68.72 L21.61 67.45 L21.55 66.13 L21.34 64.73 L21.07 63.23 L20.83 61.64 L20.73 60 L20.85 58.37 L21.25 56.8 L21.95 55.38 L22.91 54.14 L24.09 53.09 L25.39 52.21 L26.76 51.44 L28.12 50.72 L29.44 49.98 L30.72 49.16 L31.99 48.25 L33.29 47.28 L34.65 46.3 L36.11 45.41 L37.67 44.7 L39.31 44.28 L41 44.2 L42.67 44.49 L44.27 45.14 L45.76 46.08 L47.1 47.23 L48.3 48.48 L49.38 49.76 L50.37 50.99 L51.32 52.13 L52.25 53.17 L53.19 54.12 L54.15 55.01 L55.13 55.87 L56.13 56.73 L57.14 57.61 L58.17 58.53 L59.21 59.49 L60.28 60.49 L61.39 61.55 L62.53 62.69 L63.69 63.92 L64.8 65.27 L65.82 66.73 L66.64 68.32 Z" fill="#fffdf6" stroke="#2d231a" stroke-width="2.4" stroke-linejoin="round"/><circle cx="41" cy="67.24" r="13.34" fill="#f6bd3a" stroke="#2d231a" stroke-width="2.2"/><path d="M32.73 62.7 C34.33 56.57 39.67 54.97 43.67 55.77" fill="none" stroke="#ffe08a" stroke-width="2.88" stroke-linecap="round"/><circle cx="35.52" cy="68.66" r="2.3" fill="#2d231a"/><circle cx="46.48" cy="68.66" r="2.3" fill="#2d231a"/><circle cx="36.31" cy="67.86" r="0.75" fill="#fffdf6"/><circle cx="47.28" cy="67.86" r="0.75" fill="#fffdf6"/><ellipse cx="29.85" cy="72.72" rx="3.54" ry="2.3" fill="#ef9a8b" opacity=".92"/><ellipse cx="52.15" cy="72.72" rx="3.54" ry="2.3" fill="#ef9a8b" opacity=".92"/><path d="M37.11 71.66 Q39.05 75.38 41 71.66 Q42.95 75.38 44.89 71.66" fill="none" stroke="#2d231a" stroke-width="1.59" stroke-linecap="round"/>
+  <!-- 반짝 -->
+  <path d="M70 40.6 C71.08 43.03 72.43 44.92 75.4 46 C72.43 47.08 71.08 48.97 70 51.4 C68.92 48.97 67.57 47.08 64.6 46 C67.57 44.92 68.92 43.03 70 40.6 Z" fill="#f6bd3a" stroke="#2d231a" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M60 26.4 C60.72 28.02 61.62 29.28 63.6 30 C61.62 30.72 60.72 31.98 60 33.6 C59.28 31.98 58.38 30.72 56.4 30 C58.38 29.28 59.28 28.02 60 26.4 Z" fill="#f6bd3a" stroke="#2d231a" stroke-width="1.3" stroke-linejoin="round"/>
+</svg>
+        </div>
+        <div class="ntext">
+          <span class="ntag">02 간식 기사</span>
+          <p class="nnum">5만<span class="u">원</span></p>
+          <p class="nlab">다 먹은 딸기 찹쌀떡 포장 종이를 중고거래에 올린 값</p>
+        </div>
+      </div>
+      <div class="nrow r3">
+        <div class="nart" aria-hidden="true">
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="우주 헬멧을 쓰고 별과 행성 옆에 떠 있는 노른이">
+  <!-- 행성 -->
+  <circle cx="97" cy="30" r="15" fill="#e0a76a" stroke="#2d231a" stroke-width="2.4"/>
+  <path d="M86 21 C89 17.5 93 15.8 97 16" fill="none" stroke="#ffe0a8" stroke-width="2.2" stroke-linecap="round" opacity=".9"/>
+  <circle cx="91" cy="25" r="2.8" fill="#cf9256" opacity=".65"/>
+  <circle cx="102" cy="37" r="2" fill="#cf9256" opacity=".65"/>
+  <ellipse cx="97" cy="30" rx="24" ry="6.5" fill="none" stroke="#4d5f96" stroke-width="2.2" opacity=".75" transform="rotate(-18 97 30)"/>
+  <!-- 노른이 -->
+  <path d="M86.46 70 L86.69 71.88 L86.5 73.75 L85.9 75.55 L84.93 77.22 L83.68 78.72 L82.27 80.05 L80.81 81.25 L79.4 82.35 L78.11 83.43 L76.96 84.55 L75.93 85.73 L74.97 86.97 L74 88.25 L72.96 89.49 L71.78 90.62 L70.43 91.54 L68.94 92.19 L67.34 92.56 L65.69 92.65 L64.04 92.54 L62.44 92.31 L60.91 92.07 L59.44 91.93 L58 91.96 L56.55 92.17 L55.03 92.55 L53.42 93.04 L51.69 93.54 L49.87 93.96 L47.98 94.2 L46.07 94.18 L44.21 93.88 L42.45 93.28 L40.81 92.41 L39.32 91.29 L38.01 89.99 L36.86 88.54 L35.88 86.97 L35.09 85.31 L34.49 83.57 L34.11 81.78 L33.97 79.95 L34.06 78.13 L34.36 76.33 L34.83 74.61 L35.4 72.98 L35.97 71.44 L36.46 70 L36.8 68.61 L36.93 67.23 L36.86 65.79 L36.63 64.27 L36.34 62.65 L36.07 60.92 L35.96 59.13 L36.1 57.35 L36.53 55.66 L37.29 54.11 L38.34 52.76 L39.62 51.62 L41.04 50.66 L42.52 49.83 L44 49.04 L45.43 48.24 L46.83 47.35 L48.21 46.36 L49.62 45.3 L51.1 44.24 L52.68 43.27 L54.38 42.5 L56.17 42.04 L58 41.96 L59.82 42.28 L61.56 42.98 L63.17 44 L64.63 45.25 L65.94 46.61 L67.11 48 L68.19 49.34 L69.21 50.58 L70.22 51.71 L71.25 52.74 L72.29 53.7 L73.36 54.64 L74.45 55.57 L75.55 56.53 L76.66 57.53 L77.79 58.57 L78.96 59.67 L80.16 60.82 L81.4 62.06 L82.66 63.39 L83.87 64.85 L84.97 66.45 L85.87 68.17 Z" fill="#fffdf6" stroke="#2d231a" stroke-width="2.4" stroke-linejoin="round"/><circle cx="58" cy="67" r="14.5" fill="#f6bd3a" stroke="#2d231a" stroke-width="2.2"/><path d="M49.01 62.07 C50.75 55.4 56.55 53.66 60.9 54.53" fill="none" stroke="#ffe08a" stroke-width="3.09" stroke-linecap="round"/><circle cx="52.04" cy="68.54" r="2.5" fill="#2d231a"/><circle cx="63.96" cy="68.54" r="2.5" fill="#2d231a"/><ellipse cx="45.88" cy="72.96" rx="3.85" ry="2.5" fill="#ef9a8b" opacity=".92"/><ellipse cx="70.12" cy="72.96" rx="3.85" ry="2.5" fill="#ef9a8b" opacity=".92"/><path d="M53.77 71.81 Q55.88 75.85 58 71.81 Q60.12 75.85 62.23 71.81" fill="none" stroke="#2d231a" stroke-width="1.73" stroke-linecap="round"/>
+  <!-- 유리 헬멧 -->
+  <circle cx="58" cy="66" r="25.5" fill="#dcefff" opacity=".28"/>
+  <circle cx="58" cy="66" r="25.5" fill="none" stroke="#2d231a" stroke-width="2.4"/>
+  <path d="M36.07 60.39 A22.44 22.44 0 0 1 47.29 46.36"
+        fill="none" stroke="#fffdf6" stroke-width="2.4" stroke-linecap="round" opacity=".95"/>
+  <!-- 별 -->
+  <path d="M24 20.4 C25.12 22.92 26.52 24.88 29.6 26 C26.52 27.12 25.12 29.08 24 31.6 C22.88 29.08 21.48 27.12 18.4 26 C21.48 24.88 22.88 22.92 24 20.4 Z" fill="#f6bd3a" stroke="#2d231a" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M20 92.2 C20.76 93.91 21.71 95.24 23.8 96 C21.71 96.76 20.76 98.09 20 99.8 C19.24 98.09 18.29 96.76 16.2 96 C18.29 95.24 19.24 93.91 20 92.2 Z" fill="#f6bd3a" stroke="#2d231a" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M110 74.6 C110.68 76.13 111.53 77.32 113.4 78 C111.53 78.68 110.68 79.87 110 81.4 C109.32 79.87 108.47 78.68 106.6 78 C108.47 77.32 109.32 76.13 110 74.6 Z" fill="#f6bd3a" stroke="#2d231a" stroke-width="1.3" stroke-linejoin="round"/>
+  <circle cx="40" cy="112" r="1.6" fill="#f6bd3a" stroke="#2d231a" stroke-width="1.2"/>
+</svg>
+        </div>
+        <div class="ntext">
+          <span class="ntag">03 우주 기사</span>
+          <p class="nnum">5<span class="u">시간</span></p>
+          <p class="nlab">AI가 NASA 사진에서 새 천체를 찾아낸 데 걸린 시간</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 식탁 1분 어휘 -->
+  <section class="hanja">
+    <div class="hanja-top"><span class="badge">오늘의 씨한자</span><span class="k">식탁 1분 어휘</span></div>
+    <div class="hanja-in">
+      <div class="hanja-glyph">
+        <span class="glyph">水</span>
+        <span class="glyph-read">물 수</span>
+      </div>
+      <div class="body-text">
+        <h3>물이 들어간 낱말 세 가지</h3>
+        <ul>
+          <li>
+            <div class="w-top"><b class="w-hanja">海水</b><span class="w-read"><span class="m">바다</span>해 <span class="m">물</span>수</span><span class="w-mean"><span class="sep">·</span>바닷물</span></div>
+          </li>
+          <li>
+            <div class="w-top"><b class="w-hanja">水泳</b><span class="w-read"><span class="m">물</span>수 <span class="m">헤엄칠</span>영</span><span class="w-mean"><span class="sep">·</span>물에서 헤엄치기</span></div>
+          </li>
+          <li>
+            <div class="w-top"><b class="w-hanja">水素</b><span class="w-read"><span class="m">물</span>수 <span class="m">바탕</span>소</span><span class="w-mean"><span class="sep">·</span>물을 이루는 가스, 공기보다 아주 가벼워요</span></div>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <p class="ex"><span class="ex-tag">예문</span><span class="ex-txt"><span style="white-space:nowrap">“제주의</span> <b>海水</b><span class="gloss">(해수)</span>에는 돌고래가 166마리 살아요.”</span></p>
+  </section>
+
+  <!-- 5. OX 퀴즈 -->
+  <section class="quiz">
+    <div class="quiz-head"><span class="cat">월요일 코너</span></div>
+    <h2>노른이와 OX 퀴즈</h2>
+    <p class="intro">O나 X를 눌러 봐. 정답이면 해설이 짠 하고 나와. 틀려도 괜찮아, 다시 풀 수 있어!</p>
+
+    <div class="ox" data-q="ox_q1" data-ans="O" data-why="맞아요! 드론으로 넓은 바다를 내려다보면서 처음으로 확인했어요. 돌고래가 갑자기 늘어난 건 아니었어요.">
+      <p class="q"><span class="qi">1</span>제주 바다에서 남방큰돌고래 166마리가 한 번에 찍힌 건 이번이 처음이다.</p>
+      <div class="picks">
+        <button class="pick" data-v="O" aria-pressed="false">O</button>
+        <button class="pick" data-v="X" aria-pressed="false">X</button>
+      </div>
+      <div class="ox-result" aria-live="polite">
+        <span class="verdict"></span>
+        <p class="explain"></p>
+        <button class="ox-again" hidden>다시 풀기</button>
+      </div>
+    </div>
+
+    <div class="ox" data-q="ox_q2" data-ans="X" data-why="아니에요. 아직은 ‘왜소행성 후보’예요. 국제천문연맹이 인정하려면 둥근 모양인지 같은 조건을 더 확인해야 해요.">
+      <p class="q"><span class="qi">2</span>AI가 찾아낸 천체는 이미 공식 행성으로 인정받았다.</p>
+      <div class="picks">
+        <button class="pick" data-v="O" aria-pressed="false">O</button>
+        <button class="pick" data-v="X" aria-pressed="false">X</button>
+      </div>
+      <div class="ox-result" aria-live="polite">
+        <span class="verdict"></span>
+        <p class="explain"></p>
+        <button class="ox-again" hidden>다시 풀기</button>
+      </div>
+    </div>
+
+    <div class="ox" data-q="ox_q3" data-ans="O" data-why="맞아요! GS25와 함께 낸 떡이 나흘 만에 26만 개 팔렸고, 한 달 만에 70만 개를 넘었어요. 줄을 서서라도 사고 싶은 마음이 그만큼 컸던 거예요.">
+      <p class="q"><span class="qi">3</span>편의점에서 판 한정선 찹쌀떡은 나흘 만에 26만 개가 팔렸다.</p>
+      <div class="picks">
+        <button class="pick" data-v="O" aria-pressed="false">O</button>
+        <button class="pick" data-v="X" aria-pressed="false">X</button>
+      </div>
+      <div class="ox-result" aria-live="polite">
+        <span class="verdict"></span>
+        <p class="explain"></p>
+        <button class="ox-again" hidden>다시 풀기</button>
+      </div>
+    </div>
+
+    <p class="tally" id="tally">OX 3문제 중 0문제 완료</p>
+  </section>
+
+  <!-- 완독 진화 도장판 (12칸 · 4×3) -->
+  <svg class="defs" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+    <symbol id="evo1" viewBox="10 8 100 104"><path d="M60 20 C79 20 91 47 91 69 C91 91 77 105 60 105 C43 105 29 91 29 69 C29 47 41 20 60 20 Z" fill="#fffdf6" stroke="#2d231a" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="47" cy="43" r="1.8" fill="#e7d8ba"/>
+  <circle cx="74" cy="38" r="1.4" fill="#e7d8ba"/>
+  <circle cx="80" cy="58" r="1.2" fill="#e7d8ba"/>
+  <path d="M88 25 C91 30.5 93 34 93 37 C93 40.4 90.8 42.6 88 42.6 C85.2 42.6 83 40.4 83 37 C83 34 85 30.5 88 25 Z" fill="#a6d8e2" stroke="#2d231a" stroke-width="1.6" stroke-linejoin="round"/>
+  <circle cx="53.92" cy="66" r="2.47" fill="#2d231a"/><circle cx="66.08" cy="66" r="2.47" fill="#2d231a"/><ellipse cx="47.65" cy="70.18" rx="3.8" ry="2.47" fill="#ef9a8b" opacity=".92"/><ellipse cx="72.35" cy="70.18" rx="3.8" ry="2.47" fill="#ef9a8b" opacity=".92"/><path d="M55.82 69.04 Q57.91 73.03 60 69.04 Q62.09 73.03 64.18 69.04" fill="none" stroke="#2d231a" stroke-width="1.71" stroke-linecap="round"/></symbol>
+    <symbol id="evo2" viewBox="10 8 100 104"><path d="M50 31 C46 25 54 21 50 14" fill="none" stroke="#c2ae90" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
+  <path d="M72 29 C68 23 76 19 72 12" fill="none" stroke="#c2ae90" stroke-width="2.2" stroke-linecap="round" opacity=".85"/>
+  <ellipse cx="60" cy="50" rx="21" ry="19" fill="#fffdf6" stroke="#2d231a" stroke-width="2.2"/>
+  <ellipse cx="60" cy="48" rx="14.5" ry="12" fill="#f4c35b" stroke="#2d231a" stroke-width="2"/>
+  <path d="M49.5 42 C51.5 37 55.5 35 59.8 35.4" fill="none" stroke="#ffe08a" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="54.75" cy="47" r="2.13" fill="#2d231a"/><circle cx="65.25" cy="47" r="2.13" fill="#2d231a"/><ellipse cx="49.34" cy="50.61" rx="3.28" ry="2.13" fill="#ef9a8b" opacity=".92"/><ellipse cx="70.66" cy="50.61" rx="3.28" ry="2.13" fill="#ef9a8b" opacity=".92"/><path d="M56.39 49.62 Q58.2 53.07 60 49.62 Q61.8 53.07 63.61 49.62" fill="none" stroke="#2d231a" stroke-width="1.48" stroke-linecap="round"/>
+  <path d="M28 64 L38 56 L48 66 L60 56 L72 66 L82 56 L92 64 C93 86 79 106 60 106 C41 106 27 86 28 64 Z" fill="#fffdf6" stroke="#2d231a" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M41 79 L47 85 L43 91" fill="none" stroke="#2d231a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M78 73 L73 79" fill="none" stroke="#2d231a" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="evo3" viewBox="10 8 100 104"><path d="M97.57 65 L97.87 67.48 L97.62 69.95 L96.83 72.32 L95.55 74.52 L93.9 76.51 L92.03 78.27 L90.1 79.85 L88.24 81.31 L86.54 82.73 L85.02 84.2 L83.67 85.76 L82.4 87.4 L81.13 89.09 L79.74 90.73 L78.18 92.21 L76.41 93.43 L74.45 94.29 L72.33 94.77 L70.15 94.9 L67.97 94.75 L65.86 94.45 L63.84 94.14 L61.9 93.95 L60 93.98 L58.08 94.26 L56.08 94.77 L53.95 95.41 L51.67 96.08 L49.26 96.63 L46.77 96.94 L44.26 96.92 L41.8 96.52 L39.47 95.73 L37.31 94.57 L35.35 93.11 L33.61 91.39 L32.09 89.47 L30.8 87.4 L29.75 85.21 L28.97 82.92 L28.47 80.55 L28.28 78.14 L28.4 75.73 L28.8 73.36 L29.42 71.08 L30.17 68.93 L30.93 66.91 L31.57 65 L32.01 63.17 L32.19 61.34 L32.09 59.45 L31.8 57.44 L31.4 55.29 L31.06 53.01 L30.91 50.65 L31.09 48.31 L31.66 46.07 L32.66 44.02 L34.05 42.24 L35.73 40.73 L37.61 39.47 L39.57 38.37 L41.52 37.34 L43.41 36.27 L45.26 35.1 L47.08 33.8 L48.93 32.4 L50.89 31 L52.98 29.71 L55.22 28.7 L57.58 28.1 L60 27.98 L62.4 28.41 L64.7 29.33 L66.83 30.68 L68.76 32.33 L70.48 34.13 L72.03 35.96 L73.45 37.73 L74.8 39.36 L76.14 40.85 L77.48 42.21 L78.87 43.49 L80.28 44.72 L81.71 45.96 L83.16 47.23 L84.63 48.54 L86.13 49.92 L87.66 51.36 L89.25 52.88 L90.89 54.51 L92.55 56.28 L94.15 58.21 L95.6 60.31 L96.79 62.59 Z" fill="#fffdf6" stroke="#2d231a" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="60" cy="63" r="20" fill="#f6bd3a" stroke="#2d231a" stroke-width="2.2"/>
+  <path d="M47 55 C49.5 48.5 54.5 46 60 46.6" fill="none" stroke="#ffe08a" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="53.6" cy="64" r="2.6" fill="#2d231a"/><circle cx="66.4" cy="64" r="2.6" fill="#2d231a"/><ellipse cx="47" cy="68.4" rx="4" ry="2.6" fill="#ef9a8b" opacity=".92"/><ellipse cx="73" cy="68.4" rx="4" ry="2.6" fill="#ef9a8b" opacity=".92"/><path d="M55.6 67.2 Q57.8 71.4 60 67.2 Q62.2 71.4 64.4 67.2" fill="none" stroke="#2d231a" stroke-width="1.8" stroke-linecap="round"/>
+  <path d="M23 52 L29 48" fill="none" stroke="#2d231a" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>
+  <path d="M97 55 L91 51" fill="none" stroke="#2d231a" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>
+  <path d="M25 82 L31 86" fill="none" stroke="#2d231a" stroke-width="1.8" stroke-linecap="round" opacity=".55"/>
+  <path d="M103 20.4 C104.12 22.92 105.52 24.88 108.6 26 C105.52 27.12 104.12 29.08 103 31.6 C101.88 29.08 100.48 27.12 97.4 26 C100.48 24.88 101.88 22.92 103 20.4 Z" fill="#f6bd3a" stroke="#2d231a" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M17 91.6 C17.88 93.58 18.98 95.12 21.4 96 C18.98 96.88 17.88 98.42 17 100.4 C16.12 98.42 15.02 96.88 12.6 96 C15.02 95.12 16.12 93.58 17 91.6 Z" fill="#f6bd3a" stroke="#2d231a" stroke-width="1.3" stroke-linejoin="round"/></symbol>
+    <symbol id="evo4" viewBox="10 8 100 104"><path d="M98.71 72 L99.02 74.56 L98.76 77.1 L97.94 79.55 L96.62 81.81 L94.93 83.86 L93.01 85.67 L91.02 87.3 L89.1 88.8 L87.34 90.27 L85.78 91.78 L84.39 93.39 L83.08 95.08 L81.77 96.82 L80.34 98.51 L78.74 100.04 L76.91 101.29 L74.88 102.18 L72.71 102.68 L70.46 102.8 L68.21 102.65 L66.03 102.34 L63.95 102.02 L61.96 101.83 L60 101.86 L58.02 102.15 L55.96 102.67 L53.77 103.33 L51.42 104.02 L48.94 104.59 L46.37 104.91 L43.78 104.89 L41.25 104.48 L38.85 103.66 L36.62 102.47 L34.6 100.96 L32.81 99.19 L31.25 97.22 L29.92 95.08 L28.84 92.82 L28.03 90.46 L27.51 88.02 L27.32 85.54 L27.44 83.05 L27.85 80.61 L28.49 78.27 L29.27 76.05 L30.05 73.96 L30.71 72 L31.16 70.11 L31.34 68.23 L31.25 66.28 L30.94 64.21 L30.54 62 L30.18 59.65 L30.03 57.22 L30.21 54.8 L30.8 52.49 L31.83 50.39 L33.26 48.55 L35 47 L36.93 45.7 L38.95 44.56 L40.96 43.5 L42.91 42.4 L44.81 41.19 L46.68 39.85 L48.6 38.41 L50.61 36.97 L52.77 35.65 L55.08 34.6 L57.51 33.98 L60 33.86 L62.47 34.3 L64.84 35.25 L67.03 36.64 L69.02 38.34 L70.8 40.19 L72.39 42.08 L73.86 43.9 L75.25 45.59 L76.62 47.12 L78.01 48.52 L79.44 49.84 L80.89 51.11 L82.37 52.38 L83.87 53.69 L85.38 55.04 L86.92 56.46 L88.5 57.95 L90.14 59.52 L91.83 61.2 L93.54 63.01 L95.19 65 L96.68 67.17 L97.9 69.52 Z" fill="#fffdf6" stroke="#2d231a" stroke-width="2.4" stroke-linejoin="round"/>
+  <circle cx="60" cy="73" r="23" fill="#f6bd3a" stroke="#2d231a" stroke-width="2.2"/>
+  <path d="M45 64 C48 56 54 52.6 60.4 53.4" fill="none" stroke="#ffe08a" stroke-width="3.4" stroke-linecap="round"/>
+  <circle cx="53.28" cy="75" r="2.73" fill="#2d231a"/><circle cx="66.72" cy="75" r="2.73" fill="#2d231a"/><ellipse cx="46.35" cy="79.62" rx="4.2" ry="2.73" fill="#ef9a8b" opacity=".92"/><ellipse cx="73.65" cy="79.62" rx="4.2" ry="2.73" fill="#ef9a8b" opacity=".92"/><path d="M55.38 78.36 Q57.69 82.77 60 78.36 Q62.31 82.77 64.62 78.36" fill="none" stroke="#2d231a" stroke-width="1.89" stroke-linecap="round"/>
+  <path d="M37 51 L43 27 L52 40 L60 22 L68 40 L77 27 L83 51 Z" fill="#f6bd3a" stroke="#2d231a" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="37" y="47" width="46" height="10" rx="4" fill="#e8a91c" stroke="#2d231a" stroke-width="2"/>
+  <circle cx="47" cy="52" r="2.2" fill="#bf3b26"/>
+  <circle cx="60" cy="52" r="2.2" fill="#fffdf6"/>
+  <circle cx="73" cy="52" r="2.2" fill="#bf3b26"/>
+  <path d="M101 21.6 C102.08 24.03 103.43 25.92 106.4 27 C103.43 28.08 102.08 29.97 101 32.4 C99.92 29.97 98.57 28.08 95.6 27 C98.57 25.92 99.92 24.03 101 21.6 Z" fill="#f6bd3a" stroke="#2d231a" stroke-width="1.3" stroke-linejoin="round"/>
+  <path d="M18 39.8 C18.84 41.69 19.89 43.16 22.2 44 C19.89 44.84 18.84 46.31 18 48.2 C17.16 46.31 16.11 44.84 13.8 44 C16.11 43.16 17.16 41.69 18 39.8 Z" fill="#f6bd3a" stroke="#2d231a" stroke-width="1.3" stroke-linejoin="round"/></symbol>
+    <symbol id="ms-spark" viewBox="0 0 120 120"><path d="M60 6 C65 45 75 55 114 60 C75 65 65 75 60 114 C55 75 45 65 6 60 C45 55 55 45 60 6 Z" fill="#e8a91c" stroke="#2d231a" stroke-width="8" stroke-linejoin="round"/></symbol>
+    <symbol id="ms-crown" viewBox="0 0 120 120"><path d="M16 88 L26 34 L44 62 L60 22 L76 62 L94 34 L104 88 Z" fill="#f6bd3a" stroke="#2d231a" stroke-width="8" stroke-linejoin="round"/><rect x="16" y="76" width="88" height="16" rx="6" fill="#e8a91c" stroke="#2d231a" stroke-width="8"/></symbol>
+  </svg>
+
+  <section class="finish" aria-labelledby="finTitle">
+    <div class="board">
+      <div class="bh">
+        <span class="bh-k" id="finTitle">완독 진화 도장판</span>
+        <span class="bh-n" id="stampCount" aria-live="polite">0 / 12</span>
+      </div>
+
+      <div class="hero">
+        <div class="hero-art off" id="heroArt" data-ch="0" aria-hidden="true">
+          <svg class="a" data-c="1" viewBox="0 0 120 120"><use href="#evo1"/></svg>
+          <svg class="a" data-c="2" viewBox="0 0 120 120"><use href="#evo2"/></svg>
+          <svg class="a" data-c="3" viewBox="0 0 120 120"><use href="#evo3"/></svg>
+          <svg class="a" data-c="4" viewBox="0 0 120 120"><use href="#evo4"/></svg>
+        </div>
+        <div class="hero-txt">
+          <p class="hero-kick">지금 내 노른이</p>
+          <p class="hero-name"><span id="heroStage">아직 도장 전</span><span class="up" id="heroUp">레벨 업!</span></p>
+          <p class="hero-prog" id="heroProg">첫 도장을 찍으면 <b>수습 달걀</b>이 와요!</p>
+        </div>
+      </div>
+
+      <div class="ladder" aria-hidden="true">
+        <div class="ld" data-s="1"><div class="ld-art ghost"><svg viewBox="0 0 120 120"><use href="#evo1"/></svg></div><span class="ld-n">날달걀</span></div>
+        <span class="ld-ar" aria-hidden="true">›</span>
+        <div class="ld" data-s="2"><div class="ld-art ghost"><svg viewBox="0 0 120 120"><use href="#evo2"/></svg></div><span class="ld-n">반숙</span></div>
+        <span class="ld-ar" aria-hidden="true">›</span>
+        <div class="ld" data-s="3"><div class="ld-art ghost"><svg viewBox="0 0 120 120"><use href="#evo3"/></svg></div><span class="ld-n">후라이</span></div>
+        <span class="ld-ar" aria-hidden="true">›</span>
+        <div class="ld" data-s="4"><div class="ld-art ghost"><svg viewBox="0 0 120 120"><use href="#evo4"/></svg></div><span class="ld-n">특란</span></div>
+      </div>
+
+      <div class="pgrid">
+          <div class="cell" data-n="1"><span class="no"><span>1호</span><span class="no-day">월</span></span><span class="mark" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#evo1"/></svg></span>
+        </div>
+          <div class="cell" data-n="2"><span class="no"><span>2호</span><span class="no-day">수</span></span><span class="mark" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#evo1"/></svg></span>
+        </div>
+          <div class="cell" data-n="3"><span class="no"><span>3호</span><span class="no-day">금</span></span><span class="mark" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#evo1"/></svg></span>
+            <span class="ms" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#ms-spark"/></svg></span>
+        </div>
+          <div class="cell" data-n="4"><span class="no"><span>4호</span><span class="no-day">월</span></span><span class="mark" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#evo2"/></svg></span>
+        </div>
+          <div class="cell" data-n="5"><span class="no"><span>5호</span><span class="no-day">수</span></span><span class="mark" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#evo2"/></svg></span>
+        </div>
+          <div class="cell" data-n="6"><span class="no"><span>6호</span><span class="no-day">금</span></span><span class="mark" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#evo2"/></svg></span>
+            <span class="ms" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#ms-spark"/></svg></span>
+        </div>
+          <div class="cell" data-n="7"><span class="no"><span>7호</span><span class="no-day">월</span></span><span class="mark" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#evo3"/></svg></span>
+        </div>
+          <div class="cell" data-n="8"><span class="no"><span>8호</span><span class="no-day">수</span></span><span class="mark" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#evo3"/></svg></span>
+        </div>
+          <div class="cell" data-n="9"><span class="no"><span>9호</span><span class="no-day">금</span></span><span class="mark" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#evo3"/></svg></span>
+            <span class="ms" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#ms-spark"/></svg></span>
+        </div>
+          <div class="cell" data-n="10"><span class="no"><span>10호</span><span class="no-day">월</span></span><span class="mark" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#evo4"/></svg></span>
+        </div>
+          <div class="cell" data-n="11"><span class="no"><span>11호</span><span class="no-day">수</span></span><span class="mark" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#evo4"/></svg></span>
+        </div>
+          <div class="cell" data-n="12"><span class="no"><span>12호</span><span class="no-day">금</span></span><span class="mark" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#evo4"/></svg></span>
+            <span class="ms" aria-hidden="true"><svg viewBox="0 0 120 120"><use href="#ms-crown"/></svg></span>
+        </div>
+      </div>
+
+      <button id="stampBtn">오늘 신문 다 읽었어요!</button>
+      <p class="fin-hint" id="finHint">한 줄이 한 주예요. <b>월 · 수 · 금</b> 세 칸을 채우면 노른이가 한 단계 자라고, 네 줄을 다 채우면 <b>왕관 노른이</b>!</p>
+    </div>
+  </section>
+
+  <!-- 부모님 노트 -->
+  <details class="parents">
+    <summary>
+      <span class="sm">
+        <span class="ttl">부모님을 위한 설계 노트</span>
+        <span class="pl">3분 설계 · 선정 점수 · 중립 원칙</span>
+      </span>
+    </summary>
+    <div class="note">
+      <div class="kpis">
+        <div class="kpi"><b>3분</b><span>완독 목표</span></div>
+        <div class="kpi"><b>3~8</b><span>수준별 기사 문장 수</span></div>
+        <div class="kpi"><b>2개</b><span>기사당 낱말 풀이</span></div>
+      </div>
+
+      <h3>수준별 읽기</h3>
+      <p>같은 소식을 ‘기본 한입’(3~5문장 · 쉬운 낱말)과 ‘깊이 한입’(6~8문장 · 낱말 풀이)으로 함께 실었습니다. 아이가 고른 수준은 저장되어 다음에 열어도 그대로 이어집니다. 7~9세 안에서도 읽기 속도 차이가 커서, 억지로 맞추지 않아도 되게 했어요.</p>
+
+      <h3>오늘의 선정 점수</h3>
+      <table class="score">
+        <thead>
+          <tr><th>후보</th><th>흥미</th><th>지식</th><th>어휘</th><th>대화</th><th>합</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="c">남방큰돌고래 166마리<br><span style="color:var(--ink2)">동물 · 환경</span></td><td>2</td><td>2</td><td>1</td><td>2</td><td class="tot">7</td></tr>
+          <tr><td class="c">한정선 과일 떡 ‘떡픈런’<br><span style="color:var(--ink2)">트렌드 · 경제</span></td><td>2</td><td>2</td><td>2</td><td>2</td><td class="tot">8</td></tr>
+          <tr><td class="c">AI가 찾은 왜소행성 후보<br><span style="color:var(--ink2)">과학 · 우주</span></td><td>2</td><td>2</td><td>2</td><td>2</td><td class="tot">8</td></tr>
+          <tr><td class="c">세계 원숭이의 날<br><span style="color:var(--ink2)">기념일 고정 슬롯</span></td><td>2</td><td>1</td><td>0</td><td>2</td><td class="tot">5</td></tr>
+        </tbody>
+      </table>
+      <p>흥미 · 배경지식 · 어휘 · 대화 소재를 각 0~2점으로 매기고 5점 이상인 후보를 고릅니다. 같은 호에 같은 섹션은 한 번만 넣고, 정치 · 전쟁 · 범죄 · 재난 · 가십 · 광고성 기사는 빼요.</p>
+
+      <h3>문해력 설계</h3>
+      <ul>
+        <li>‘오늘의 10초 질문’으로 시작해 호기심을 먼저 켜고 들어갑니다.</li>
+        <li>메인 기사는 ‘① 예전엔? → ② 바뀐 점은? → ③ 결과는? → 궁금증’, 다른 기사는 ‘사건 → 수사 → 반전 → 미해결 궁금증’ 순서로 흘러요.</li>
+        <li>메인 기사 아래 ‘이야기 구조 맞추기’로 아이가 직접 ①②③을 배열해 봐요.</li>
+        <li>다 읽으면 하단 ‘완독 진화 도장판’에 도장이 한 칸씩 찍혀요. 월 · 수 · 금 세 칸이 한 주, 3 · 6 · 9 · 12호마다 노른이가 한 단계씩 진화하고(수습 달걀 → 톡 깨진 반숙 → 후라이 노른이 → 왕관 쓴 특란 노른이) 12칸을 다 채우면 왕관 노른이가 완성돼요.</li>
+        <li>기사 세 편을 다 읽은 뒤 ‘숫자로 다시 보는 오늘의 한입’에서 기사별 숫자 3개를 그림과 함께 다시 붙잡아요. 숫자는 모두 그 기사 본문에 나온 값만 씁니다.</li>
+        <li>어려운 낱말은 기사당 2개까지, 탭하면 그 자리에서 풀이가 열려요.</li>
+        <li>아이 일상 비유: 사진으로 사람 알아보기, 줄 서서 사는 인기 간식, 서울→부산 거리.</li>
+      </ul>
+
+      <h3>투명하게 알려 드립니다</h3>
+      <ul>
+        <li><b>AI가 쓰고, 원문과 대조했습니다</b>: 이 1호는 AI가 초안을 쓴 파일럿 샘플입니다. 사람 편집자의 최종 확인 단계는 아직 거치지 않았고, 기사 사실과 숫자는 아래 출처 원문에 적힌 그대로만 썼습니다.</li>
+        <li><b>정치 · 상업적 중립, 연령 안전</b>: 정당 · 선거 · 정치적 쟁점, 광고성 내용, 범죄 · 재난 · 가십은 다루지 않습니다. 7~9세가 읽어도 안전한 소재만 골랐습니다.</li>
+        <li><b>단계별 문해력 설계</b>: 같은 소식을 ‘기본 한입’(3~5문장)과 ‘깊이 한입’(6~8문장)으로 나눠 읽기 속도 차이를 존중했습니다. 구조 맞추기와 OX 퀴즈는 모두 그 단계 본문만 읽으면 풀 수 있게 맞췄습니다.</li>
+      </ul>
+
+      <h3>분야 순환</h3>
+      <p>동물 · 환경 / 과학 · 우주 / 기술 · AI / 경제 / 사회 / 국제 / 문화 · 예술 / 역사 / 스포츠 + 트렌드를 주간으로 돌립니다. 이번 호는 동물 · 환경, 트렌드(경제), 과학 · 우주를 담았고, 다음 호에는 역사나 예술을 넣어 균형을 맞출 예정이에요.</p>
+
+      <h3>정해진 것</h3>
+      <p>제호 ‘노른자 한입신문’, 캐릭터 ‘노른이’(반숙 계란 노른자를 닮은 동글동글한 그림, 이 페이지 안에서 직접 그린 SVG).</p>
+
+      <h3>아직 정하지 않은 것</h3>
+      <p>발송 채널, 형제 정책, 쓰기 산출물, 종이 선호 대응, 글 수준 · 흥미도 검증.</p>
+
+      <h3>이번 호 출처</h3>
+      <ul>
+        <li>기사 01 · 어린이동아 2026.12.2 「제주에 남방큰돌고래 166마리 한꺼번에!」 / 제주대학교 고래 · 해양생물보전연구센터 · 다큐제주 발표</li>
+        <li>기사 02 · 머니투데이 2026.9.23 「‘1개 7500원’ 찹쌀떡 오픈런 줄에 입이 ‘떡’…‘떡지순례’가 뜨는 이유」</li>
+        <li>기사 02 · 헤럴드경제 2026.10.4 「한정선이 쏘아올린 찹쌀떡 열풍」 · 자본시장뉴스 2026.11.23 · 매일경제 2026.11.18</li>
+        <li>기사 03 · 연합뉴스 2026.12.9 「공개데이터 AI에 주니 새 왜소행성 후보 발견」 · YTN 2026.12.9 · 앤트로픽 발표</li>
+        <li>10초 질문 · 위키백과 ‘Monkey Day’ · World Animal Protection</li>
+        <li>사진 · 남방큰돌고래 Mike Prince / Wikimedia Commons(CC BY 2.0) · 딸기 찹쌀떡 Ocdp / Wikimedia Commons(CC0) · TESS 남쪽 하늘 NASA/MIT/TESS(퍼블릭 도메인)</li>
+        <li>그림 · 노른이와 삽화는 이 페이지 안에서 직접 그린 SVG</li>
+      </ul>
+    </div>
+  </details>
+
+  <footer>
+    <p class="next"><b>다음 호 예고</b> · 수요일은 낱말 빈칸 · 맞춤법, 금요일은 영어 한 문장. 월 · 수 · 금, 아침 식탁에서 또 만나요.</p>
+    <p class="say-line"><a href="prompt:노른자 한입신문 1호 봤어. 다음 호도 만들어줘">다음 호도 받아볼래요</a></p>
+    <p class="sign">노른자 한입신문 · 파일럿 1호 · 2026.12.14</p>
+  </footer>
+</article>
+
+<script>
+(function () {
+  /* ---------- 저장소 ----------
+     피클 미니앱 안이든, GitHub Pages 같은 일반 웹브라우저든 localStorage에 저장한다.
+     저장이 막힌 환경(사생활 보호 모드 등)에서는 이번 방문 동안만 메모리에 담아 둔다. */
+  var memStore = {};
+  function get(k) {
+    try { var v = window.localStorage.getItem(k); if (v !== null) return v; } catch (e) {}
+    return Object.prototype.hasOwnProperty.call(memStore, k) ? memStore[k] : null;
+  }
+  function set(k, v) {
+    memStore[k] = String(v);
+    try { window.localStorage.setItem(k, String(v)); } catch (e) {}
+  }
+  function del(k) {
+    delete memStore[k];
+    try { window.localStorage.removeItem(k); } catch (e) {}
+  }
+  /* 1호·2호가 같은 주소(GitHub Pages)에서 열려도 퀴즈·구조 게임 상태가 섞이지 않게 호수 이름표를 붙인다.
+     읽기 수준(reading_level)과 도장판(stamp_*)은 호를 넘어 이어지는 값이라 이름표를 붙이지 않는다. */
+  var ISSUE_KEY = "i1:";
+  function ik(k) { return ISSUE_KEY + k; }
+  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
+
+  /* ---------- 읽기 수준 ---------- */
+  var levelBtns = document.querySelectorAll(".lvl");
+  function applyLevel(level) {
+    document.body.classList.remove("lv1", "lv2");
+    document.body.classList.add("lv" + level);
+    each(levelBtns, function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-level") === String(level) ? "true" : "false");
+    });
+    resetGame(true);
+  }
+  each(levelBtns, function (b) {
+    b.addEventListener("click", function () {
+      var level = b.getAttribute("data-level");
+      set("reading_level", level);
+      applyLevel(level);
+    });
+  });
+  var savedLevel = get("reading_level");
+  applyLevel(savedLevel === "1" ? 1 : 2);
+
+  /* ---------- 10초 질문 정답 ---------- */
+  var qReveal = document.getElementById("qReveal");
+  var qAnswer = document.getElementById("qAnswer");
+  if (qReveal && qAnswer) {
+    qReveal.addEventListener("click", function () {
+      var on = qAnswer.classList.toggle("on");
+      qReveal.setAttribute("aria-expanded", on ? "true" : "false");
+      qReveal.textContent = on ? "정답 숨기기" : "정답 보기";
+    });
+  }
+
+  /* ---------- 낱말 풀이 ---------- */
+  each(document.querySelectorAll("button.w"), function (w) {
+    w.addEventListener("click", function () {
+      var tip = document.getElementById(w.getAttribute("data-tip"));
+      if (!tip) return;
+      var open = tip.classList.toggle("on");
+      w.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open && tip.scrollIntoView) {
+        tip.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
+    });
+  });
+
+  /* ---------- 이야기 구조 맞추기 ---------- */
+  var sgMsg = document.getElementById("sgMsg");
+  var sgReset = document.getElementById("sgReset");
+  var picked = [];
+
+  function cardsNow() {
+    var setClass = document.body.classList.contains("lv1") ? ".sg-set.v1" : ".sg-set.v2";
+    var box = document.querySelector(setClass);
+    return box ? box.querySelectorAll(".sg-card") : [];
+  }
+  function clearCards() {
+    each(document.querySelectorAll(".sg-card"), function (c) {
+      c.removeAttribute("data-n");
+      c.classList.remove("done", "shake");
+    });
+  }
+  function resetGame(quiet) {
+    picked = [];
+    clearCards();
+    if (sgMsg) { sgMsg.textContent = ""; sgMsg.className = "sg-msg"; }
+    if (sgReset) sgReset.hidden = true;
+  }
+  function finishGame() {
+    var cards = cardsNow();
+    var seq = [];
+    each(cards, function (c) {
+      var n = Number(c.getAttribute("data-n") || 0);
+      if (n >= 1 && n <= 3) seq[n - 1] = Number(c.getAttribute("data-order"));
+    });
+    var ok = seq[0] === 1 && seq[1] === 2 && seq[2] === 3;
+    if (ok) {
+      each(cards, function (c) { c.classList.add("done"); });
+      sgMsg.className = "sg-msg good";
+      sgMsg.textContent = "정확해요! 노른이가 박수 짝짝! 예전엔 → 바뀐 점은 → 결과는 순서로 잘 정리했어요.";
+      set(ik("story_order"), "done");
+      sgReset.hidden = false;
+    } else {
+      each(cards, function (c) { c.classList.add("shake"); });
+      sgMsg.className = "sg-msg bad";
+      sgMsg.textContent = "앗, 순서가 조금 달라요. ①에는 ‘예전에는 어땠는지’가 와야 해요. 다시 해 볼까요?";
+      set(ik("story_order"), "trying");
+      window.setTimeout(function () { resetGame(); }, 1100);
+    }
+  }
+  each(document.querySelectorAll(".sg-card"), function (card) {
+    card.addEventListener("click", function () {
+      if (card.getAttribute("data-n")) return;
+      if (picked.indexOf(card) !== -1) return;
+      if (picked.length >= 3) return;
+      picked.push(card);
+      card.setAttribute("data-n", picked.length);
+      if (picked.length === 3) finishGame();
+    });
+  });
+  if (sgReset) sgReset.addEventListener("click", function () { resetGame(); del(ik("story_order")); });
+
+  /* ---------- OX 퀴즈 ---------- */
+  var boxes = document.querySelectorAll(".ox");
+  function tally() {
+    var done = 0;
+    each(boxes, function (box) {
+      var v = get(ik(box.getAttribute("data-q")));
+      if (v === "O" || v === "X") done++;
+    });
+    var el = document.getElementById("tally");
+    if (el) el.textContent = "OX 3문제 중 " + done + "문제 완료";
+  }
+  each(boxes, function (box) {
+    var key = box.getAttribute("data-q");
+    var answer = box.getAttribute("data-ans");
+    var why = box.getAttribute("data-why");
+    var picks = box.querySelectorAll(".pick");
+    var result = box.querySelector(".ox-result");
+    var verdict = box.querySelector(".verdict");
+    var explain = box.querySelector(".explain");
+    var again = box.querySelector(".ox-again");
+
+    function paint(choice) {
+      each(picks, function (b) {
+        var v = b.getAttribute("data-v");
+        b.classList.remove("picked", "right", "wrong");
+        if (v === choice) {
+          b.classList.add("picked");
+          b.classList.add(v === answer ? "right" : "wrong");
+        }
+        b.setAttribute("aria-pressed", v === choice ? "true" : "false");
+      });
+      var ok = choice === answer;
+      result.className = "ox-result show " + (ok ? "ok" : "no");
+      verdict.textContent = ok ? "정답이에요!" : "아쉬워요!";
+      explain.textContent = why;
+      again.hidden = false;
+    }
+    function reset() {
+      each(picks, function (b) {
+        b.classList.remove("picked", "right", "wrong");
+        b.setAttribute("aria-pressed", "false");
+      });
+      result.className = "ox-result";
+      again.hidden = true;
+    }
+    each(picks, function (b) {
+      b.addEventListener("click", function () {
+        var saved = get(ik(key));
+        if (saved === "O" || saved === "X") return;
+        var v = b.getAttribute("data-v");
+        set(ik(key), v);
+        paint(v);
+        tally();
+      });
+    });
+    again.addEventListener("click", function () { del(ik(key)); reset(); tally(); });
+
+    var saved = get(ik(key));
+    if (saved === "O" || saved === "X") paint(saved);
+  });
+  tally();
+
+  /* ---------- 완독 진화 도장판 (12칸) ---------- */
+  var MAX_ST = 12;
+  var STAGE = [
+    { full: "수습 달걀" },
+    { full: "톡 깨진 반숙" },
+    { full: "후라이 노른이" },
+    { full: "왕관 쓴 특란 노른이" }
+  ];
+  var stamps = {};
+  (function () {
+    for (var i = 1; i <= MAX_ST; i++) {
+      var v = get("stamp_" + i);
+      if (v) stamps[i] = v;
+    }
+    // 예전 한 칸 도장(stamp_done) 저장값은 1호 도장으로 이어받는다
+    if (!stamps[1] && get("stamp_done")) stamps[1] = get("stamp_done");
+  })();
+
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  var nowD = new Date();
+  var todayKey = nowD.getFullYear() + "-" + pad2(nowD.getMonth() + 1) + "-" + pad2(nowD.getDate());
+  function stageOf(n) { return n <= 3 ? 1 : n <= 6 ? 2 : n <= 9 ? 3 : 4; }
+  function stampCount() {
+    var c = 0;
+    for (var i = 1; i <= MAX_ST; i++) { if (stamps[i]) c++; }
+    return c;
+  }
+  function nextCell() {
+    for (var i = 1; i <= MAX_ST; i++) { if (!stamps[i]) return i; }
+    return 0;
+  }
+  var stampedNow = false;
+
+  var elCount = document.getElementById("stampCount");
+  var elHero = document.getElementById("heroArt");
+  var elStage = document.getElementById("heroStage");
+  var elProg = document.getElementById("heroProg");
+  var elUp = document.getElementById("heroUp");
+  var elCells = document.querySelectorAll(".cell");
+  var elStgs = document.querySelectorAll(".ld");
+  var stampBtn = document.getElementById("stampBtn");
+
+  function paintHero(c) {
+    var s = c === 0 ? 0 : stageOf(c);
+    var shown = s === 0 ? 1 : s;
+    each(elHero.querySelectorAll(".a"), function (a) {
+      a.classList.toggle("on", Number(a.getAttribute("data-c")) === shown);
+    });
+    elHero.classList.toggle("off", s === 0);
+    elHero.setAttribute("data-ch", s);
+    if (c === 0) {
+      elStage.textContent = "아직 도장 전";
+      elProg.innerHTML = "첫 도장을 찍으면 <b>수습 달걀</b>이 와요!";
+    } else if (c >= MAX_ST) {
+      elStage.textContent = STAGE[3].full;
+      elProg.innerHTML = "12칸 완주! <b>왕관 노른이</b>가 왔어요!";
+    } else {
+      elStage.textContent = STAGE[s - 1].full;
+      if (s === 4) {
+        elProg.innerHTML = "12칸 완주까지 <b>" + (MAX_ST - c) + "번</b> 남았어요!";
+      } else {
+        elProg.innerHTML = STAGE[s].full + "까지 <b>" + (s * 3 + 1 - c) + "번</b> 남았어요!";
+      }
+    }
+  }
+
+  function paintStages(c) {
+    var cur = c === 0 ? 0 : stageOf(c);
+    each(elStgs, function (el) {
+      var s = Number(el.getAttribute("data-s"));
+      el.classList.toggle("on", s === cur);
+      el.classList.toggle("done", cur > 0 && s < cur);
+      var art = el.querySelector(".ld-art");
+      if (art) art.classList.toggle("ghost", !(cur > 0 && s <= cur));
+    });
+  }
+
+  function paintCells(animN) {
+    each(elCells, function (el) {
+      var n = Number(el.getAttribute("data-n"));
+      var on = !!stamps[n];
+      el.classList.remove("just");
+      el.classList.toggle("done", on);
+      if (on && animN === n) {
+        void el.offsetWidth;
+        el.classList.add("just");
+      }
+    });
+  }
+
+  function paintBtn(c) {
+    if (c >= MAX_ST) {
+      stampBtn.textContent = "12칸 다 채웠어요!";
+      stampBtn.disabled = true;
+    } else if (stampedNow) {
+      stampBtn.textContent = "오늘 도장은 다 찍었어요";
+      stampBtn.disabled = true;
+    } else {
+      stampBtn.textContent = "오늘 신문 다 읽었어요!";
+      stampBtn.disabled = false;
+    }
+    elCount.textContent = c + " / " + MAX_ST;
+  }
+
+  function paintAll(animN) {
+    var c = stampCount();
+    paintHero(c);
+    paintStages(c);
+    paintCells(animN);
+    paintBtn(c);
+  }
+  paintAll(0);
+
+  stampBtn.addEventListener("click", function () {
+    if (stampBtn.disabled) return;
+    var n = nextCell();
+    if (!n) return;
+    var before = stampCount();
+    set("stamp_" + n, todayKey);
+    stamps[n] = todayKey;
+    stampedNow = true;
+    var after = stampCount();
+    var sB = before === 0 ? 0 : stageOf(before);
+    paintAll(n);
+    if (stageOf(after) > sB) {
+      elUp.classList.add("on");
+      elHero.classList.remove("up");
+      void elHero.offsetWidth;
+      elHero.classList.add("up");
+      window.setTimeout(function () { elUp.classList.remove("on"); }, 5200);
+    }
+  });
+
+  /* ---------- 저장된 구조 게임 상태 ---------- */
+  if (get(ik("story_order")) === "done") {
+    var cs = cardsNow();
+    each(cs, function (c) {
+      c.setAttribute("data-n", c.getAttribute("data-order"));
+      c.classList.add("done");
+    });
+    sgMsg.className = "sg-msg good";
+    sgMsg.textContent = "지난번에 순서를 멋지게 맞췄어요. 또 하고 싶으면 ‘처음부터 다시’를 눌러요.";
+    sgReset.hidden = false;
+  }
+})();
+</script>
+</body>
+</html>
